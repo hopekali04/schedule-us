@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Target, Edit3, Trash2, Eye, BarChart3, Calendar } from 'lucide-react';
+import { ArrowLeft, Target, Edit3, Trash2, Eye, BarChart3 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import {
   AlertDialog,
@@ -18,20 +18,11 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { toast } from 'sonner';
-
-// Serializable category interface for client component
-interface SerializableCategory {
-  id: string;
-  name: string;
-  description?: string;
-  color?: string;
-  createdAt: string;
-  updatedAt: string;
-  deletedAt?: string | null;
-}
+import { deleteCategory } from '@/lib/api';
+import type { Category } from '@/types/types';
 
 interface CategoryDetailClientProps {
-  category: SerializableCategory;
+  category: Category;
   goalsCount: {
     total: number;
     active: number;
@@ -46,34 +37,15 @@ export function CategoryDetailClient({ category, goalsCount }: CategoryDetailCli
   const handleSoftDelete = async () => {
     setIsDeleting(true);
     try {
-      const response = await fetch(`/api/categories/${category.id}`, {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (response.ok) {
-        toast.success('Category moved to trash successfully');
-        router.push('/categories');
-      } else {
-        const error = await response.text();
-        toast.error(`Failed to delete category: ${error}`);
-      }
+      await deleteCategory(category.id);
+      toast.success('Category moved to trash');
+      router.push('/categories');
+      router.refresh();
     } catch (error) {
-      console.error('Error deleting category:', error);
-      toast.error('Failed to delete category');
+      toast.error(error instanceof Error ? error.message : 'Failed to delete category');
     } finally {
       setIsDeleting(false);
     }
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
   };
 
   const completionRate = goalsCount.total > 0 
@@ -110,10 +82,6 @@ export function CategoryDetailClient({ category, goalsCount }: CategoryDetailCli
         )}
         
         <div className="flex flex-wrap gap-2 mb-6">
-          <Badge variant="secondary" className="flex items-center gap-1">
-            <Calendar className="h-3 w-3" />
-            Created {formatDate(category.createdAt)}
-          </Badge>
           <Badge variant="outline" className="flex items-center gap-1">
             <Target className="h-3 w-3" />
             {goalsCount.total} Goals
@@ -235,17 +203,6 @@ export function CategoryDetailClient({ category, goalsCount }: CategoryDetailCli
                 className="bg-green-600 h-2 rounded-full transition-all duration-300" 
                 style={{ width: `${completionRate}%` }}
               ></div>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4 pt-4">
-              <div>
-                <p className="text-sm font-medium">Created</p>
-                <p className="text-sm text-muted-foreground">{formatDate(category.createdAt)}</p>
-              </div>
-              <div>
-                <p className="text-sm font-medium">Last Updated</p>
-                <p className="text-sm text-muted-foreground">{formatDate(category.updatedAt)}</p>
-              </div>
             </div>
           </div>
         </CardContent>

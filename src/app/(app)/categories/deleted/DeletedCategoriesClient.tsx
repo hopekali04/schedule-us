@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, RefreshCw, Trash2, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
+import { restoreCategory } from '@/lib/api';
+import type { Category } from '@/types/types';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,113 +21,24 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-interface DeletedCategory {
-  id: string;
-  name: string;
-  description?: string;
-  color?: string;
-  createdAt: Date | { toDate(): Date } | string;
-  updatedAt: Date | { toDate(): Date } | string;
-  deletedAt: Date | { toDate(): Date } | string;
-}
-
-function DeletedCategoriesSkeleton() {
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      {[...Array(3)].map((_, i) => (
-        <div key={i} className="p-4 border rounded-lg shadow-sm animate-pulse">
-          <div className="h-6 bg-gray-200 rounded w-1/2 mb-2"></div>
-          <div className="h-4 bg-gray-200 rounded w-3/4 mb-4"></div>
-          <div className="flex items-center mt-2">
-            <div className="w-6 h-6 rounded-full bg-gray-200"></div>
-            <div className="ml-2 h-4 w-16 bg-gray-200 rounded"></div>
-          </div>
-          <div className="flex justify-end space-x-2 mt-4">
-            <div className="h-8 w-20 bg-gray-200 rounded"></div>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export function DeletedCategoriesClient() {
-  const [deletedCategories, setDeletedCategories] = useState<DeletedCategory[]>([]);
-  const [loading, setLoading] = useState(true);
+export function DeletedCategoriesClient({ deletedCategories }: { deletedCategories: Category[] }) {
   const [restoring, setRestoring] = useState<string | null>(null);
   const router = useRouter();
-
-  useEffect(() => {
-    fetchDeletedCategories();
-  }, []);
-
-  const fetchDeletedCategories = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch('/api/categories/deleted');
-      if (response.ok) {
-        const data = await response.json();
-        setDeletedCategories(data);
-      } else {
-        console.error('Failed to fetch deleted categories');
-        setDeletedCategories([]);
-      }
-    } catch (error) {
-      console.error('Error fetching deleted categories:', error);
-      setDeletedCategories([]);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleRestore = async (categoryId: string) => {
     setRestoring(categoryId);
     try {
-      const response = await fetch('/api/categories/deleted', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ categoryId }),
-      });
-
-      if (response.ok) {
-        toast.success('Category restored successfully');
-        fetchDeletedCategories(); // Refresh the list
-      } else {
-        const error = await response.text();
-        toast.error(`Failed to restore category: ${error}`);
-      }
+      await restoreCategory(categoryId);
+      toast.success('Category restored');
+      router.refresh();
     } catch (error) {
-      console.error('Error restoring category:', error);
-      toast.error('Failed to restore category');
+      toast.error(error instanceof Error ? error.message : 'Failed to restore category');
     } finally {
       setRestoring(null);
     }
   };
 
-  const formatDate = (timestamp: Date | { toDate(): Date } | string) => {
-    if (!timestamp) return 'Unknown';
-    
-    let date: Date;
-    if (typeof timestamp === 'object' && 'toDate' in timestamp && typeof timestamp.toDate === 'function') {
-      date = timestamp.toDate();
-    } else if (timestamp instanceof Date) {
-      date = timestamp;
-    } else if (typeof timestamp === 'string') {
-      date = new Date(timestamp);
-    } else {
-      return 'Unknown';
-    }
-    
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
+  const formatDate = (value: string | null) => (value ? new Date(value).toLocaleDateString() : '');
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-8">
@@ -149,7 +62,7 @@ export function DeletedCategoriesClient() {
           </div>
         </div>
         <Button 
-          onClick={fetchDeletedCategories}
+          onClick={() => router.refresh()}
           variant="outline"
           className="flex items-center gap-2"
         >
@@ -158,9 +71,7 @@ export function DeletedCategoriesClient() {
         </Button>
       </div>
 
-      {loading ? (
-        <DeletedCategoriesSkeleton />
-      ) : deletedCategories.length === 0 ? (
+      {deletedCategories.length === 0 ? (
         <Card>
           <CardContent className="p-12 text-center">
             <Trash2 className="h-12 w-12 text-gray-400 mx-auto mb-4" />
@@ -207,8 +118,6 @@ export function DeletedCategoriesClient() {
                   </div>
                   
                   <div className="text-xs text-gray-500 space-y-1">
-                    <div>Created: {formatDate(category.createdAt)}</div>
-                    <div>Updated: {formatDate(category.updatedAt)}</div>
                   </div>
 
                   <div className="pt-2">

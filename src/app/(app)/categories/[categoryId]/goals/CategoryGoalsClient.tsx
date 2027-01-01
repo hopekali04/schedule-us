@@ -1,72 +1,22 @@
 // app/(app)/categories/[categoryId]/goals/CategoryGoalsClient.tsx
 "use client";
 
-import { useState, useEffect } from 'react';
-import { GoalWithProgress } from '@/types/types';
+import { useState } from 'react';
+import type { Category, GoalWithProgress } from '@/types/types';
 import GoalCard from '@/components/goals/goal-card';
 import GoalPreviewModal from '@/components/goals/goal-preview-modal';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Target } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
-// Serializable category interface for client component
-interface SerializableCategory {
-  id: string;
-  name: string;
-  description?: string;
-  color?: string;
-  createdAt: string;
-  updatedAt: string;
-  deletedAt?: string | null;
-}
-
 interface CategoryGoalsClientProps {
-  category: SerializableCategory;
+  category: Category;
+  goals: GoalWithProgress[];
 }
 
-function GoalsSkeleton() {
-  return (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-      {[...Array(6)].map((_, i) => (
-        <div key={i} className="p-6 border rounded-lg shadow-sm animate-pulse">
-          <div className="h-6 bg-gray-200 rounded w-3/4 mb-2"></div>
-          <div className="h-4 bg-gray-200 rounded w-full mb-4"></div>
-          <div className="h-2 bg-gray-200 rounded w-full mb-2"></div>
-          <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export function CategoryGoalsClient({ category }: CategoryGoalsClientProps) {
-  const [goals, setGoals] = useState<GoalWithProgress[]>([]);
-  const [loading, setLoading] = useState(true);
+export function CategoryGoalsClient({ category, goals }: CategoryGoalsClientProps) {
   const [previewingGoal, setPreviewingGoal] = useState<GoalWithProgress | null>(null);
   const router = useRouter();
-
-  useEffect(() => {
-    const fetchGoals = async () => {
-      setLoading(true);
-      try {
-        const response = await fetch(`/api/goals?categoryId=${category.id}`);
-        if (response.ok) {
-          const data = await response.json();
-          setGoals(data);
-        } else {
-          console.error('Failed to fetch goals');
-          setGoals([]);
-        }
-      } catch (error) {
-        console.error('Error fetching goals:', error);
-        setGoals([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    fetchGoals();
-  }, [category.id]);
 
   const activeGoals = goals.filter(g => g.status !== 'Completed' && g.status !== 'Closed');
   const completedGoals = goals.filter(g => g.status === 'Completed' || g.status === 'Closed');
@@ -115,9 +65,7 @@ export function CategoryGoalsClient({ category }: CategoryGoalsClientProps) {
           </div>
         </div>
 
-        {loading ? (
-          <GoalsSkeleton />
-        ) : goals.length === 0 ? (
+        {goals.length === 0 ? (
           <div className="text-center py-16">
             <div className="border-2 border-dashed border-gray-300 rounded-lg p-12 max-w-md mx-auto">
               <Target className="h-12 w-12 text-gray-400 mx-auto mb-4" />
