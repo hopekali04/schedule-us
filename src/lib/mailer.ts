@@ -2,13 +2,14 @@
 
 import { Resend } from 'resend';
 
-if (!process.env.RESEND_API_KEY) {
-  throw new Error('RESEND_API_KEY environment variable is not defined');
-}
-
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 export async function sendInviteEmail(email: string, inviteLink: string): Promise<void> {
+  // Checked here rather than at import so a missing key only affects email,
+  // not every route that can send one.
+  if (!process.env.RESEND_API_KEY) {
+    throw new Error('RESEND_API_KEY environment variable is not defined');
+  }
+  const resend = new Resend(process.env.RESEND_API_KEY);
+
   try {
     const { data, error } = await resend.emails.send({
       from: 'Schedule-Us <onboarding@resend.dev>',

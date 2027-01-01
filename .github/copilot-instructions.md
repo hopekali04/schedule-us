@@ -3,12 +3,12 @@ This is a Next.js (React) project using TypeScript and Tailwind CSS. It is inten
 ## Code Standards
 
 ### Required Before Each Commit
-- Run `npm run lint` before committing any changes to ensure proper code formatting and identify potential errors.
+- Run `pnpm lint`, `pnpm typecheck` and `pnpm test` before committing.
 
 ### Development Flow
-- Development Server: `npm run dev`
-- Build: `npm run build`
-- Start Production Server: `npm start`
+- Development Server: `pnpm dev`
+- Build: `pnpm build`
+- Start Production Server: `pnpm start`
 
 ## Repository Structure
 - `src/app/(app)`: Main application routes and pages.
@@ -23,7 +23,7 @@ This is a Next.js (React) project using TypeScript and Tailwind CSS. It is inten
 ## Key Guidelines
 1.  Follow React best practices and idiomatic patterns.
 2.  Use TypeScript for all new code.
-3.  Utilize Tailwind CSS for styling, adhering to the existing design system in `tailwind.config.ts`.
+3.  Utilize Tailwind CSS for styling, using the design tokens in `src/app/globals.css`.
 4.  Write unit tests for new functionality where applicable.
 5.  Component structure should be modular and reusable.
 6.  For any new feature, please add a new file under the `src/app/(app)` directory.
