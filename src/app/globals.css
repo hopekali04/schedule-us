@@ -62,6 +62,13 @@
   --input: #8d9096;
   --ring: #0077c5;
   --sidebar: #f7f8fa;
+
+  /* Space the bottom navigation takes up. Zero where the sidebar replaces it. */
+  --bottom-nav: calc(3.5rem + env(safe-area-inset-bottom));
+
+  @media (width >= 64rem) {
+    --bottom-nav: 0px;
+  }
 }
 
 .dark {
@@ -93,6 +100,11 @@
 }
 
 @layer base {
+  html {
+    /* Keeps a focused control clear of the header and bottom navigation. */
+    scroll-padding: 5rem 0 calc(var(--bottom-nav) + 1rem);
+  }
+
   * {
     @apply border-border outline-ring/50;
   }

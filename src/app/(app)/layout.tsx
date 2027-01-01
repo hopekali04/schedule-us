@@ -1,4 +1,5 @@
 import { AppHeader } from "@/components/layout/app-header";
+import { BottomNav } from "@/components/layout/bottom-nav";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { TimeZoneCookie } from "@/components/layout/time-zone-cookie";
 import { WorkspaceProvider } from "@/components/layout/workspace";
@@ -31,10 +32,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-60 shrink-0 overflow-y-auto border-r bg-sidebar lg:block">
           <SidebarNav />
         </aside>
-        <main id="content" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 outline-none sm:px-8 sm:py-8">
+        <main id="content" tabIndex={-1} className="min-w-0 flex-1 px-4 pt-6 pb-[calc(var(--bottom-nav)+2rem)] outline-none sm:px-8 sm:pt-8">
           <div className="mx-auto max-w-6xl">{children}</div>
         </main>
       </div>
+      <BottomNav />
       <TimeZoneCookie />
     </WorkspaceProvider>
   );
