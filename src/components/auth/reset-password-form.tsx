@@ -32,7 +32,7 @@ export function ResetPasswordForm() {
   };
 
   const backLink = (
-    <Link href="/auth/signin" className="font-semibold text-primary hover:underline">
+    <Link href="/auth/signin" className="inline-block py-2.5 font-semibold text-primary hover:underline">
       Back to sign in
     </Link>
   );

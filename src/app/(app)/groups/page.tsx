@@ -25,7 +25,7 @@ export default async function GroupsPage() {
           const active = goals.filter((goal) => goal.groupId === group.id && isActive(goal));
           const overdue = active.filter((goal) => goal.status === "Overdue").length;
           return (
-            <li key={group.id} className="relative flex items-center justify-between gap-6 px-2 py-4 hover:bg-accent">
+            <li key={group.id} className="relative flex items-center justify-between gap-4 py-4 sm:gap-6 sm:px-2 hover:bg-accent">
               <div className="min-w-0">
                 <Link href={`/groups/${group.id}`} className="font-semibold after:absolute after:inset-0">
                   {group.name}
