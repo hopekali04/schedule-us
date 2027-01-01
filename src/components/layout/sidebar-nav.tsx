@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 const linkClass = (isCurrent: boolean) =>
   cn(
-    "flex h-9 items-center gap-3 rounded-md px-3 font-semibold hover:bg-accent [&_svg]:size-[18px] [&_svg]:shrink-0",
+    "flex h-9 items-center gap-3 pointer-coarse:h-11 rounded-md px-3 font-semibold hover:bg-accent [&_svg]:size-[18px] [&_svg]:shrink-0",
     isCurrent && "bg-selected text-selected-foreground hover:bg-selected",
   );
 
