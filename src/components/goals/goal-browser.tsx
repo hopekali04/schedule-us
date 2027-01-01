@@ -95,7 +95,7 @@ export function GoalBrowser({ goals }: { goals: GoalWithProgress[] }) {
       </div>
 
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-        <div role="group" aria-label="Show" className="flex gap-5 overflow-x-auto">
+        <div role="group" aria-label="Show" className="flex gap-5 overflow-x-auto max-sm:-mx-4 max-sm:px-4">
           {VIEWS.map((option) => (
             <button
               key={option.id}
@@ -103,7 +103,7 @@ export function GoalBrowser({ goals }: { goals: GoalWithProgress[] }) {
               aria-pressed={option.id === view.id}
               onClick={() => setParam("view", option.id === "active" ? "" : option.id)}
               className={cn(
-                "h-10 border-b-[3px] border-transparent font-semibold whitespace-nowrap text-muted-foreground hover:text-foreground focus-visible:-outline-offset-2",
+                "h-11 min-w-11 border-b-[3px] border-transparent font-semibold whitespace-nowrap text-muted-foreground hover:text-foreground focus-visible:-outline-offset-2",
                 option.id === view.id && "border-primary text-foreground",
               )}
             >
