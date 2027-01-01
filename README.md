@@ -9,6 +9,58 @@ Goals for the year, broken into steps, on your own or with a group.
 
 `Ctrl K` searches from anywhere and `N` starts a new goal.
 
+Live at [schedule-us.vercel.app](https://schedule-us.vercel.app). The screens below use sample data.
+
+## Screens
+
+### Overview
+
+The next step for each goal, steps completed each week, and what is due soon.
+
+![Overview with next steps, a weekly chart and goals coming due](docs/screenshots/overview.png)
+
+### Year plan
+
+![Year plan with every goal on a January to December timeline](docs/screenshots/year-plan.png)
+
+### Goals
+
+| All goals | One goal and its steps |
+| --- | --- |
+| ![Goal list with filters, progress and status](docs/screenshots/goals.png) | ![A goal with its steps, status and due date](docs/screenshots/goal.png) |
+
+| New goal | Search with Ctrl K |
+| --- | --- |
+| ![New goal form with quick due dates and steps](docs/screenshots/new-goal.png) | ![Search box listing actions and pages](docs/screenshots/search.png) |
+
+### Groups
+
+| Shared goals | Chat |
+| --- | --- |
+| ![Goals shared in a group](docs/screenshots/group.png) | ![Group chat](docs/screenshots/group-chat.png) |
+
+### More screens
+
+| Members and invites | Categories |
+| --- | --- |
+| ![Group members and the invite form](docs/screenshots/group-members.png) | ![Categories with their colours and goal counts](docs/screenshots/categories.png) |
+
+| Dark mode | Sign in |
+| --- | --- |
+| ![Overview in dark mode](docs/screenshots/overview-dark.png) | ![Sign-in page with Google and email](docs/screenshots/sign-in.png) |
+
+### On a phone
+
+Add it to your home screen to open it like an app.
+
+<p>
+  <img src="docs/screenshots/phone-overview.png" width="19%" alt="Overview on a phone">
+  <img src="docs/screenshots/phone-goals.png" width="19%" alt="Goals on a phone">
+  <img src="docs/screenshots/phone-year-plan.png" width="19%" alt="Year plan on a phone">
+  <img src="docs/screenshots/phone-new-goal.png" width="19%" alt="New goal form on a phone">
+  <img src="docs/screenshots/phone-chat.png" width="19%" alt="Group chat on a phone">
+</p>
+
 ## Tech Stack
 
 - **Framework:** [Next.js](https://nextjs.org/)
