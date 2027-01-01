@@ -19,7 +19,7 @@ export function GoalList({ goals, today, groupNames }: GoalListProps) {
       {goals.map((goal) => (
         <li
           key={goal.id}
-          className="relative grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 px-2 py-3.5 hover:bg-accent md:grid-cols-[minmax(0,1fr)_10rem_7rem_8rem]"
+          className="relative grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1.5 py-3.5 sm:px-2 hover:bg-accent md:grid-cols-[minmax(0,1fr)_10rem_7rem_8rem]"
         >
           <div className="min-w-0 max-md:col-span-2">
             {/* The link covers the row, so all of it is clickable. */}
@@ -42,7 +42,7 @@ export function GoalList({ goals, today, groupNames }: GoalListProps) {
             </span>
           </div>
           <GoalStatus status={goal.status} />
-          <div className="text-right text-sm">
+          <div className="flex gap-2 text-right text-sm md:block">
             <p>{formatDate(goal.endAt, today)}</p>
             {isActive(goal) && <p className="text-muted-foreground">{formatDaysLeft(goal.daysLeft)}</p>}
           </div>
