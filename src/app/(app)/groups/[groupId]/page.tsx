@@ -36,7 +36,8 @@ export default async function GroupPage({ params, searchParams }: Props) {
     <>
       <PageHeader
         title={group.name}
-        description={group.description}
+        // The chat needs the height on a phone, and the goals tab shows this too.
+        description={tab === "chat" ? undefined : group.description}
         actions={!group.isPersonal && <GroupActions group={group} isOwner={group.createdBy === userId} />}
       />
       {!group.isPersonal && (
