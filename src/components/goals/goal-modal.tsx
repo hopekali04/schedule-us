@@ -5,7 +5,7 @@ import { Key, useState } from "react";
 import { useForm, Controller, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Categories, GoalWithProgress, Group } from "@/types/types";
+import { Category, GoalWithProgress, Group } from "@/types/types";
 import { createGoal, updateGoal } from "@/lib/api";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "../ui/dialog";
 import { Button } from "../ui/button";
@@ -13,7 +13,6 @@ import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Textarea } from "../ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
-import ColorPicker from "../shared/color-picker";
 import { PlusCircle, Trash2 } from "lucide-react";
 // import { useRouter } from "next/navigation";
 
@@ -21,7 +20,6 @@ const goalSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters"),
   description: z.string().optional(),
   groupId: z.string({ required_error: "Please select a group." }),
-  color: z.string().optional(),
   categoryId: z.string(),
   startAt: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Invalid date" }),
   endAt: z.string().refine((val) => !isNaN(Date.parse(val)), { message: "Invalid date" }),
@@ -33,7 +31,7 @@ interface GoalModalProps {
   onClose: () => void;
   goal?: GoalWithProgress | null;
   groups: Group[];
-  categories: Categories[];
+  categories: Category[];
 }
 
 export default function GoalModal({ isOpen, onClose, goal, groups, categories }: GoalModalProps) {
@@ -45,10 +43,9 @@ export default function GoalModal({ isOpen, onClose, goal, groups, categories }:
       name: goal?.name || "",
       description: goal?.description || "",
       groupId: goal?.groupId || "",
-      color: goal?.color || "#2563eb",
       categoryId: goal?.categoryId || "",
-      startAt: goal ? new Date(goal.startAt as Date).toISOString().split('T')[0] : "",
-      endAt: goal ? new Date(goal.endAt as Date).toISOString().split('T')[0] : "",
+      startAt: goal?.startAt ?? "",
+      endAt: goal?.endAt ?? "",
       steps: goal?.steps?.length ? goal.steps.map(s => ({ description: s.description })) : [{ description: "" }],
     },
   });
@@ -57,11 +54,12 @@ export default function GoalModal({ isOpen, onClose, goal, groups, categories }:
 
   const onSubmit = async (data: z.infer<typeof goalSchema>) => {
     setIsLoading(true);
+    const { steps, ...fields } = { ...data, categoryId: data.categoryId || null };
     try {
       if (goal) {
-        await updateGoal(goal.id, data);
+        await updateGoal(goal.id, fields);
       } else {
-        await createGoal(data);
+        await createGoal({ ...fields, steps });
       }
       onClose(); // Parent will call router.refresh()
     } catch (error) {
@@ -89,7 +87,6 @@ export default function GoalModal({ isOpen, onClose, goal, groups, categories }:
              <div className="space-y-1"><Label htmlFor="startAt">Start Date</Label><Input type="date" id="startAt" {...register("startAt")} />{errors.startAt && <p className="text-red-500 text-sm">{errors.startAt.message}</p>}</div>
              <div className="space-y-1"><Label htmlFor="endAt">End Date</Label><Input type="date" id="endAt" {...register("endAt")} />{errors.endAt && <p className="text-red-500 text-sm">{errors.endAt.message}</p>}</div>
           </div>
-          <Controller name="color" control={control} render={({ field }) => (<div><Label>Color</Label><ColorPicker value={field.value!} onChange={field.onChange} /></div>)} />          
           <div className="grid grid-cols-2 gap-4">
             <Controller
               name="groupId"
@@ -140,7 +137,7 @@ export default function GoalModal({ isOpen, onClose, goal, groups, categories }:
               )}
             />
           </div>
-          <div className="space-y-2">
+          {!goal && <div className="space-y-2">
             <Label>Steps to achieve this goal</Label>
             {fields.map((field: { id: Key | null | undefined; }, index: number) => (
               <div key={field.id} className="flex items-center gap-2">
@@ -150,7 +147,7 @@ export default function GoalModal({ isOpen, onClose, goal, groups, categories }:
             ))}
             {errors.steps && <p className="text-red-500 text-sm">All step descriptions are required.</p>}
             <Button type="button" variant="outline" size="sm" onClick={() => append({ description: "" })}><PlusCircle className="mr-2 h-4 w-4" /> Add Step</Button>
-          </div>
+          </div>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
             <Button type="submit" disabled={isLoading}>{isLoading ? "Saving..." : "Save Goal"}</Button>

@@ -29,7 +29,7 @@ export default function GoalCard({ goal, onClick }: GoalCardProps) {
       <CardHeader className="p-4">
         <div className="flex items-start justify-between">
             <div className="flex items-center gap-2">
-                 <span className="block h-3 w-3 rounded-full" style={{ backgroundColor: goal.color }} />
+                 <span className="block h-3 w-3 rounded-full" style={{ backgroundColor: goal.category?.color }} />
                 <CardTitle className="text-lg font-semibold leading-tight tracking-tight">
                     {goal.name}
                 </CardTitle>
