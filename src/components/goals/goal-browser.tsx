@@ -69,7 +69,7 @@ export function GoalBrowser({ goals }: { goals: GoalWithProgress[] }) {
     <>
       <div className="mb-4 flex flex-wrap gap-3">
         <div className="relative min-w-56 flex-1 max-sm:basis-full">
-          <Search aria-hidden className="absolute top-3 left-3 size-4 text-muted-foreground" />
+          <Search aria-hidden className="absolute inset-y-0 left-3 my-auto size-4 text-muted-foreground" />
           <Input
             type="search"
             aria-label="Filter goals by name or notes"
@@ -116,7 +116,7 @@ export function GoalBrowser({ goals }: { goals: GoalWithProgress[] }) {
           <select
             value={sort}
             onChange={(event) => setParam("sort", event.target.value === "due" ? "" : event.target.value)}
-            className="rounded-sm bg-background font-semibold text-foreground"
+            className="rounded-sm bg-background font-semibold text-foreground pointer-coarse:h-10 pointer-coarse:text-base"
           >
             {Object.entries(SORTS).map(([id, { label }]) => (
               <option key={id} value={id}>{label}</option>
