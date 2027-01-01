@@ -6,6 +6,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import "../globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "sonner";
+import { TimeZoneCookie } from "@/components/layout/time-zone-cookie";
 
 export const metadata: Metadata = {
   title: "GoalTracker",
@@ -24,6 +25,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <AppHeader />
                 <Toaster />
                 <Sonner />
+                <TimeZoneCookie />
                 <main className="flex-1 overflow-y-auto w-full">
                   {children}
                 </main>
