@@ -9,11 +9,11 @@ import { cn } from "@/lib/utils";
 
 const linkClass = (isCurrent: boolean) =>
   cn(
-    "flex h-9 items-center gap-3 rounded-md px-3 font-semibold hover:bg-accent [&_svg]:size-[18px] [&_svg]:shrink-0",
+    "flex h-9 items-center gap-3 pointer-coarse:h-11 rounded-md px-3 font-semibold hover:bg-accent [&_svg]:size-[18px] [&_svg]:shrink-0",
     isCurrent && "bg-selected text-selected-foreground hover:bg-selected",
   );
 
-export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+export function SidebarNav() {
   const pathname = usePathname();
   const { groups, open } = useWorkspace();
   const current = (isCurrent: boolean) => (isCurrent ? ("page" as const) : undefined);
@@ -26,7 +26,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           const isCurrent = href === "/" || href === "/groups" ? pathname === href : pathname.startsWith(href);
           return (
             <li key={href}>
-              <Link href={href} onClick={onNavigate} aria-current={current(isCurrent)} className={linkClass(isCurrent)}>
+              <Link href={href} aria-current={current(isCurrent)} className={linkClass(isCurrent)}>
                 <Icon aria-hidden /> {label}
               </Link>
             </li>
@@ -39,10 +39,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           <h2 className="text-sm font-semibold text-muted-foreground">Your groups</h2>
           <button
             type="button"
-            onClick={() => {
-              onNavigate?.();
-              open({ type: "group" });
-            }}
+            onClick={() => open({ type: "group" })}
             aria-label="New group"
             title="New group"
             className="grid size-9 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -58,7 +55,6 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
               <li key={group.id}>
                 <Link
                   href={href}
-                  onClick={onNavigate}
                   aria-current={current(isCurrent)}
                   className={cn(linkClass(isCurrent), "font-normal")}
                 >

@@ -69,7 +69,7 @@ export function GoalBrowser({ goals }: { goals: GoalWithProgress[] }) {
     <>
       <div className="mb-4 flex flex-wrap gap-3">
         <div className="relative min-w-56 flex-1 max-sm:basis-full">
-          <Search aria-hidden className="absolute top-3 left-3 size-4 text-muted-foreground" />
+          <Search aria-hidden className="absolute inset-y-0 left-3 my-auto size-4 text-muted-foreground" />
           <Input
             type="search"
             aria-label="Filter goals by name or notes"
@@ -95,7 +95,7 @@ export function GoalBrowser({ goals }: { goals: GoalWithProgress[] }) {
       </div>
 
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-        <div role="group" aria-label="Show" className="flex gap-5 overflow-x-auto">
+        <div role="group" aria-label="Show" className="flex gap-5 overflow-x-auto max-sm:-mx-4 max-sm:px-4">
           {VIEWS.map((option) => (
             <button
               key={option.id}
@@ -103,7 +103,7 @@ export function GoalBrowser({ goals }: { goals: GoalWithProgress[] }) {
               aria-pressed={option.id === view.id}
               onClick={() => setParam("view", option.id === "active" ? "" : option.id)}
               className={cn(
-                "h-10 border-b-[3px] border-transparent font-semibold whitespace-nowrap text-muted-foreground hover:text-foreground focus-visible:-outline-offset-2",
+                "h-11 min-w-11 border-b-[3px] border-transparent font-semibold whitespace-nowrap text-muted-foreground hover:text-foreground focus-visible:-outline-offset-2",
                 option.id === view.id && "border-primary text-foreground",
               )}
             >
@@ -116,7 +116,7 @@ export function GoalBrowser({ goals }: { goals: GoalWithProgress[] }) {
           <select
             value={sort}
             onChange={(event) => setParam("sort", event.target.value === "due" ? "" : event.target.value)}
-            className="rounded-sm bg-background font-semibold text-foreground"
+            className="rounded-sm bg-background font-semibold text-foreground pointer-coarse:h-10 pointer-coarse:text-base"
           >
             {Object.entries(SORTS).map(([id, { label }]) => (
               <option key={id} value={id}>{label}</option>

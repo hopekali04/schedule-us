@@ -86,7 +86,7 @@ export function AccountForm({ mode, next }: { mode: "signin" | "signup"; next: s
         <span className="h-px flex-1 bg-border" /> or use your email <span className="h-px flex-1 bg-border" />
       </div>
 
-      <form method="post" onSubmit={onSubmit} className="space-y-5">
+      <form method="post" onSubmit={onSubmit} className="space-y-4">
         <Field label="Email">
           <Input name="email" type="email" autoComplete="email" required />
         </Field>
@@ -100,8 +100,8 @@ export function AccountForm({ mode, next }: { mode: "signin" | "signup"; next: s
               required
             />
           </Field>
-          <div className="mt-2 flex items-center justify-between text-sm">
-            <label className="flex cursor-pointer items-center gap-2">
+          <div className="flex items-center justify-between text-sm">
+            <label className="flex cursor-pointer items-center gap-2 py-2.5">
               <input
                 type="checkbox"
                 checked={showPassword}
@@ -111,7 +111,7 @@ export function AccountForm({ mode, next }: { mode: "signin" | "signup"; next: s
               Show password
             </label>
             {mode === "signin" && (
-              <Link href="/auth/forgot-password" className="font-semibold text-primary hover:underline">
+              <Link href="/auth/forgot-password" className="py-2.5 font-semibold text-primary hover:underline">
                 Forgot password?
               </Link>
             )}
@@ -127,11 +127,11 @@ export function AccountForm({ mode, next }: { mode: "signin" | "signup"; next: s
         </Button>
       </form>
 
-      <p className="mt-8 text-muted-foreground">
+      <p className="mt-5 text-muted-foreground">
         {copy.switchPrompt}{" "}
         <Link
           href={next === "/" ? copy.switchHref : `${copy.switchHref}?next=${encodeURIComponent(next)}`}
-          className="font-semibold text-primary hover:underline"
+          className="inline-block py-2.5 font-semibold text-primary hover:underline"
         >
           {copy.switchLabel}
         </Link>

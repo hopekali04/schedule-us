@@ -46,7 +46,7 @@ export function CategoryList({ categories, deleted, activeCounts }: CategoryList
       {categories.length > 0 ? (
         <ul className="divide-y border-y">
           {categories.map((category) => (
-            <li key={category.id} className="relative flex items-center gap-4 px-2 py-3 hover:bg-accent">
+            <li key={category.id} className="relative flex items-center gap-3 py-3 sm:gap-4 sm:px-2 hover:bg-accent">
               <CategoryDot color={category.color} className="size-3.5" />
               <div className="min-w-0 flex-1">
                 <Link href={`/goals?category=${category.id}`} className="font-semibold after:absolute after:inset-0">
@@ -86,7 +86,7 @@ export function CategoryList({ categories, deleted, activeCounts }: CategoryList
 
       {deleted.length > 0 && (
         <details className="mt-10">
-          <summary className="w-fit cursor-pointer font-semibold text-muted-foreground hover:text-foreground">
+          <summary className="w-fit cursor-pointer py-2 font-semibold text-muted-foreground hover:text-foreground">
             Deleted categories ({deleted.length})
           </summary>
           <ul className="mt-3 divide-y border-y">

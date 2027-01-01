@@ -15,7 +15,7 @@ export function NextUpItem({ item }: { item: NextUp }) {
   const { complete } = useGoalActions();
   const { goal } = item;
   const name = (
-    <Link href={`/goals/${goal.id}`} className="font-semibold hover:text-primary hover:underline">
+    <Link href={`/goals/${goal.id}`} className="py-1.5 font-semibold hover:text-primary hover:underline">
       {goal.name}
     </Link>
   );
@@ -23,7 +23,7 @@ export function NextUpItem({ item }: { item: NextUp }) {
   if (item.kind === "step") return <StepRow goal={goal} step={item.step} />;
 
   return (
-    <li className="flex items-center gap-4 py-3 pl-9">
+    <li className="flex items-center gap-4 py-3 pl-8 sm:pl-9">
       <div className="min-w-0 flex-1">
         <p>{name}</p>
         <p className="text-sm text-muted-foreground">
@@ -47,7 +47,7 @@ function StepRow({ goal, step }: { goal: GoalWithProgress; step: GoalStep }) {
   const { isCompleted, toggle } = useStepToggle(step);
 
   return (
-    <li className="flex items-start gap-4 py-3">
+    <li className="flex items-start gap-3 py-3.5 sm:gap-4">
       <Checkbox
         id={`next-${step.id}`}
         checked={isCompleted}
@@ -57,12 +57,12 @@ function StepRow({ goal, step }: { goal: GoalWithProgress; step: GoalStep }) {
       <div className="min-w-0 flex-1">
         <label
           htmlFor={`next-${step.id}`}
-          className={cn("cursor-pointer font-semibold break-words", isCompleted && "text-muted-foreground line-through")}
+          className={cn("block cursor-pointer font-semibold break-words", isCompleted && "text-muted-foreground line-through")}
         >
           {step.description}
         </label>
         <p className="text-sm text-muted-foreground">
-          <Link href={`/goals/${goal.id}`} className="hover:text-primary hover:underline">
+          <Link href={`/goals/${goal.id}`} className="py-1.5 hover:text-primary hover:underline">
             {goal.name}
           </Link>
           <span>

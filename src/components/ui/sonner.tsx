@@ -9,6 +9,8 @@ export function Toaster() {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       position="bottom-left"
+      offset={{ bottom: "calc(var(--bottom-nav) + 1.5rem)", left: "1.5rem" }}
+      mobileOffset={{ bottom: "calc(var(--bottom-nav) + 0.75rem)", left: "1rem", right: "1rem" }}
       style={
         {
           "--normal-bg": "var(--popover)",

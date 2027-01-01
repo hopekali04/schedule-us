@@ -67,6 +67,7 @@ export function StepItem({ step, onChanged }: { step: GoalStep; onChanged: () =>
             defaultValue={step.description}
             maxLength={300}
             autoFocus
+            enterKeyHint="done"
             onBlur={(event) => void save(event.target.value.trim())}
             onKeyDown={(event) => {
               if (event.key === "Escape") setIsEditing(false);
@@ -81,7 +82,7 @@ export function StepItem({ step, onChanged }: { step: GoalStep; onChanged: () =>
           >
             {step.description}
           </label>
-          <div className="flex shrink-0 text-muted-foreground transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
+          <div className="-mr-3 flex shrink-0 text-muted-foreground transition-opacity [@media(hover:hover)]:mr-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
             <Button variant="ghost" size="icon" aria-label={`Edit step: ${step.description}`} onClick={() => setIsEditing(true)}>
               <Pencil aria-hidden />
             </Button>

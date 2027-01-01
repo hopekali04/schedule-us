@@ -36,18 +36,19 @@ export default async function GroupPage({ params, searchParams }: Props) {
     <>
       <PageHeader
         title={group.name}
-        description={group.description}
+        // The chat needs the height on a phone, and the goals tab shows this too.
+        description={tab === "chat" ? undefined : group.description}
         actions={!group.isPersonal && <GroupActions group={group} isOwner={group.createdBy === userId} />}
       />
       {!group.isPersonal && (
-        <nav aria-label="Group" className="mb-6 flex gap-6 border-b">
+        <nav aria-label="Group" className="mb-6 flex gap-4 border-b sm:gap-6">
           {TABS.map((candidate) => (
             <Link
               key={candidate}
               href={candidate === "goals" ? `/groups/${group.id}` : `/groups/${group.id}?tab=${candidate}`}
               aria-current={candidate === tab ? "page" : undefined}
               className={cn(
-                "-mb-px flex h-10 items-center border-b-[3px] border-transparent font-semibold text-muted-foreground hover:text-foreground",
+                "-mb-px flex h-11 min-w-11 items-center justify-center border-b-[3px] border-transparent font-semibold text-muted-foreground hover:text-foreground",
                 candidate === tab && "border-primary text-foreground",
               )}
             >

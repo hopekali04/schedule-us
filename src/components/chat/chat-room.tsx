@@ -60,7 +60,7 @@ export function ChatRoom({ groupId, initialMessages }: { groupId: string; initia
   };
 
   return (
-    <div className="flex h-[calc(100dvh-19rem)] min-h-80 max-w-3xl flex-col">
+    <div className="flex h-[calc(100dvh-var(--bottom-nav)-16.5rem)] min-h-52 max-w-3xl flex-col">
       <ol ref={list} aria-live="polite" aria-label="Messages" tabIndex={0} className="flex-1 space-y-4 overflow-y-auto pb-4">
         {messages.length === 0 && <li className="text-muted-foreground">No messages yet. Say what you&apos;re working on.</li>}
         {messages.map((message, index) => {
@@ -94,8 +94,16 @@ export function ChatRoom({ groupId, initialMessages }: { groupId: string; initia
           placeholder="Write a message"
           maxLength={1000}
           autoComplete="off"
+          enterKeyHint="send"
         />
-        <Button type="submit" size="icon" aria-label="Send" disabled={!draft.trim() || isSending}>
+        <Button
+          type="submit"
+          size="icon"
+          aria-label="Send"
+          disabled={!draft.trim() || isSending}
+          // Leaves the field focused, so a phone keeps its keyboard open.
+          onMouseDown={(event) => event.preventDefault()}
+        >
           <Send aria-hidden />
         </Button>
       </form>

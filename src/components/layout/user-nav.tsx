@@ -42,7 +42,7 @@ export function UserNav() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Account menu"
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-selected text-sm font-bold text-selected-foreground hover:ring-2 hover:ring-ring/40"
+        className="grid size-10 shrink-0 pointer-coarse:size-11 place-items-center rounded-full bg-selected text-sm font-bold text-selected-foreground hover:ring-2 hover:ring-ring/40"
       >
         {initials(user.displayName)}
       </DropdownMenuTrigger>

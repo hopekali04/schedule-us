@@ -80,15 +80,15 @@ export function Overview({ goals, today, weeks }: OverviewProps) {
               </h2>
               <ul>
                 {upcoming.map((goal) => (
-                  <li key={goal.id} className="flex items-baseline justify-between gap-4 py-1.5">
-                    <Link href={`/goals/${goal.id}`} className="min-w-0 truncate hover:text-primary hover:underline">
+                  <li key={goal.id} className="flex items-baseline justify-between gap-4">
+                    <Link href={`/goals/${goal.id}`} className="min-w-0 flex-1 truncate py-1.5 hover:text-primary hover:underline pointer-coarse:py-2.5">
                       {goal.name}
                     </Link>
                     <span className="shrink-0 text-sm text-muted-foreground">{formatDate(goal.endAt, today)}</span>
                   </li>
                 ))}
               </ul>
-              <Link href="/plan" className="mt-2 inline-block text-sm font-semibold text-primary hover:underline">
+              <Link href="/plan" className="mt-1 inline-block py-2 text-sm font-semibold text-primary hover:underline">
                 See the year plan
               </Link>
             </section>
