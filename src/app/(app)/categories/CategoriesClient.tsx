@@ -1,63 +1,23 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { CategoryModal } from "@/components/categories/category-modal";
-import { Categories } from "@/types/types";
-import { getAllCategories, deleteCategory } from "@/lib/api";
+import { Category } from "@/types/types";
+import { deleteCategory } from "@/lib/api";
 import { Trash2 } from 'lucide-react';
 
-function CategoriesSkeleton() {
-    return (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[...Array(6)].map((_, i) => (
-                <div key={i} className="p-4 border rounded-lg shadow-sm animate-pulse">
-                    <div className="h-6 bg-gray-200 rounded w-1/2 mb-2"></div>
-                    <div className="h-4 bg-gray-200 rounded w-3/4 mb-4"></div>
-                    <div className="flex items-center mt-2">
-                        <div className="w-6 h-6 rounded-full bg-gray-200"></div>
-                        <div className="ml-2 h-4 w-12 bg-gray-200 rounded"></div>
-                    </div>
-                    <div className="flex justify-end space-x-2 mt-4">
-                        <div className="h-8 w-16 bg-gray-200 rounded"></div>
-                        <div className="h-8 w-16 bg-gray-200 rounded"></div>
-                    </div>
-                </div>
-            ))}
-        </div>
-    );
-}
-
-export function CategoriesClient() {
-    const [categories, setCategories] = useState<Categories[]>([]);
+export function CategoriesClient({ categories }: { categories: Category[] }) {
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [selectedCategory, setSelectedCategory] = useState<Categories | null>(null);
-    const [loading, setLoading] = useState(true);
+    const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
     const router = useRouter();
 
-    useEffect(() => {
-        fetchCategories();
-    }, []);
-
-    const fetchCategories = async () => {
-        setLoading(true);
-        try {
-            const categories = await getAllCategories();
-            setCategories(categories || []);
-        } catch (error) {
-            console.error("Error fetching categories:", error);
-            setCategories([]);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleCategoryClick = (category: Categories) => {
+    const handleCategoryClick = (category: Category) => {
         router.push(`/categories/${category.id}`);
     };
 
-    const handleEdit = (category: Categories) => {
+    const handleEdit = (category: Category) => {
         setSelectedCategory(category);
         setIsModalOpen(true);
     };
@@ -65,14 +25,14 @@ export function CategoriesClient() {
     const handleDelete = async (id: string) => {
         try {
             await deleteCategory(id);
-            fetchCategories();
+            router.refresh();
         } catch (error) {
             console.error("Error deleting category:", error);
         }
     };
 
     const handleSuccess = () => {
-        fetchCategories();
+        router.refresh();
         setIsModalOpen(false);
         setSelectedCategory(null);
     };
@@ -99,9 +59,7 @@ export function CategoriesClient() {
                 onSuccess={handleSuccess}
                 category={selectedCategory}
             />
-            {loading ? (
-                <CategoriesSkeleton />
-            ) : categories.length === 0 ? (
+            {categories.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16">
                     <div className="border-2 border-dashed border-gray-300 rounded-lg p-12 text-center max-w-md">
                         <div className="text-gray-400 mb-4">

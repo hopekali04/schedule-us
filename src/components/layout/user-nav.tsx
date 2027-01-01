@@ -24,7 +24,7 @@ export function UserNav() {
 
   const handleLogout = async () => {
     await fetch('/api/auth/session', { method: 'DELETE' });
-    router.push('/login');
+    router.push('/auth/signin');
     router.refresh();
   };
 

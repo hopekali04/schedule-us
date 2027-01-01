@@ -8,13 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Categories } from "@/types/types";
+import { Category } from "@/types/types";
 import { createCategory, updateCategory } from "@/lib/api";
 
 const categorySchema = z.object({
     name: z.string().min(1, "Name is required"),
     description: z.string().optional(),
-    color: z.string().optional(),
+    color: z.string(),
 });
 
 type CategoryFormData = z.infer<typeof categorySchema>;
@@ -23,7 +23,7 @@ interface CategoryModalProps {
     isOpen: boolean;
     onClose: () => void;
     onSuccess: () => void;
-    category: Categories | null;
+    category: Category | null;
 }
 
 export function CategoryModal({ isOpen, onClose, onSuccess, category }: CategoryModalProps) {
@@ -37,7 +37,7 @@ export function CategoryModal({ isOpen, onClose, onSuccess, category }: Category
         if (category) {
             reset(category);
         } else {
-            reset({ name: '', description: '', color: '' });
+            reset({ name: '', description: '', color: '#0077c5' });
         }
     }, [category, reset]);
 

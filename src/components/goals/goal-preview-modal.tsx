@@ -9,7 +9,7 @@ import { Progress } from "../ui/progress";
 import { Checkbox } from "../ui/checkbox";
 import { Label } from "../ui/label";
 import { Calendar, Edit, Flag, Trash2 } from "lucide-react";
-import { deleteGoal, updateGoalStep } from "@/lib/api";
+import { deleteGoal, updateStep } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import { Key, ReactElement, JSXElementConstructor, ReactNode, ReactPortal } from "react";
 
@@ -26,7 +26,7 @@ export default function GoalPreviewModal({ goal, onClose, onEdit }: GoalPreviewM
   
   const handleStepToggle = async (stepId: string, currentStatus: boolean) => {
     try {
-        await updateGoalStep(goal.id, stepId, !currentStatus);
+        await updateStep(goal.id, stepId, { isCompleted: !currentStatus });
         router.refresh();
     } catch (error) {
         console.error("Failed to update step", error);
@@ -50,7 +50,7 @@ export default function GoalPreviewModal({ goal, onClose, onEdit }: GoalPreviewM
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <div className="flex items-center gap-3">
-            <span className="block h-4 w-4 rounded-full flex-shrink-0" style={{ backgroundColor: goal.color }} />
+            <span className="block h-4 w-4 rounded-full flex-shrink-0" style={{ backgroundColor: goal.category?.color }} />
             <DialogTitle className="text-xl">{goal.name}</DialogTitle>
           </div>
           <DialogDescription>{goal.description}</DialogDescription>

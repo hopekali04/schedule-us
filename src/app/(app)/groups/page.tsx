@@ -1,41 +1,14 @@
 // app/(app)/groups/page.tsx
-import { cookies } from "next/headers";
 import Link from "next/link";
-import { Group } from "@/types/types";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { listGroups } from "@/lib/server/groups";
+import { requirePageUser } from "@/lib/server/session";
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Users, Plus, ArrowRight } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
-// This server component fetches the data directly.
-async function getGroups(): Promise<Group[] | null> {
-    const session = (await cookies()).get('session')?.value;
-    if (!session) return null;
-    
-    const url = `${process.env.NEXT_PUBLIC_API_URL}/api/groups`;
-    try {
-        const res = await fetch(url, {
-            headers: { Cookie: `session=${session}` },
-            cache: 'no-store' // Ensure we get the latest list of groups
-        });
-        if (!res.ok) return null;
-        return res.json();
-    } catch (error) {
-        console.error(`Failed to fetch ${url}`, error);
-        return null;
-    }
-}
-
 export default async function GroupsPage() {
-    const groups = await getGroups();
-
-    if (!groups) {
-        return (
-            <div className="flex items-center justify-center h-full p-8">
-                <p className="text-lg text-muted-foreground">Could not load your groups. Please try again later.</p>
-            </div>
-        );
-    }
+    const groups = await listGroups(await requirePageUser());
 
     return (
         <div className="p-4 sm:p-6 lg:p-8">
@@ -65,19 +38,15 @@ export default async function GroupsPage() {
                                     </Avatar>
                                     <div>
                                         <CardTitle className="text-lg">
-                                            {group.name === '<self>' ? 'Personal Goals' : group.name}
+                                            {group.name}
                                         </CardTitle>
                                         <CardDescription className="line-clamp-2">
-                                            {group.name === '<self>' ? 'Your private space for personal objectives.' : group.description}
+                                            {group.description}
                                         </CardDescription>
                                     </div>
                                 </div>
                             </CardHeader>
-                            <CardContent className="flex-grow">
-                                {/* Future content: You could show member avatars or goal counts here */}
-                                <p className="text-sm text-muted-foreground">Created on: {new Date(group.createdAt as Date).toLocaleDateString()}</p>
-                            </CardContent>
-                            <CardFooter>
+                                            <CardFooter>
                                 <Button asChild className="w-full">
                                     <Link href={`/groups/${group.id}`}>
                                         View Goals <ArrowRight className="ml-2 h-4 w-4" />

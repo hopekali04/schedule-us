@@ -1,103 +1,96 @@
-// lib/types.ts
-import { Timestamp } from "firebase-admin/firestore";
+// Shapes sent to the browser. Everything here is plain JSON: dates are strings,
+// never Firestore Timestamps, so server and client read them the same way.
 
-// Base document structure
-interface BaseDoc {
+export type GoalStatus =
+  | "Not Started"
+  | "On Track"
+  | "At Risk"
+  | "Overdue"
+  | "Completed"
+  | "Closed";
+
+export interface Category {
   id: string;
-  createdAt: Timestamp | Date;
-  updatedAt: Timestamp | Date;
-  deletedAt?: Timestamp | Date | null;
-}
-
-// Firestore Collection Types
-export interface User extends Omit<BaseDoc, "id"> {
-  email: string;
-  firstName?: string;
-  lastName?: string;
-  isActive: boolean;
-}
-
-export interface Group extends BaseDoc {
   name: string;
-  description?: string;
-  createdBy: string; // User UID
+  description: string;
+  color: string;
+  deletedAt: string | null;
 }
 
-export interface Categories extends BaseDoc {
+export interface Group {
+  id: string;
   name: string;
-  description?: string;
-  color?: string;
+  description: string;
+  createdBy: string;
+  /** The private group every account gets at sign-up. */
+  isPersonal: boolean;
 }
 
-export interface GroupMember extends BaseDoc {
-  // Now extends BaseDoc to have its own ID
-  groupId: string;
+export interface GroupMember {
   userId: string;
-}
-
-export interface Goal extends BaseDoc {
   name: string;
-  description?: string;
-  startAt: Timestamp | Date | string;
-  endAt: Timestamp | Date | string;
-  groupId: string;
-  categoryId?: string;
-  color?: string;
-  isCompleted: boolean; // NEW
-  isClosed: boolean; // NEW
+  email: string;
+  isOwner: boolean;
 }
 
-export interface GoalStep extends BaseDoc {
+export interface GoalStep {
+  id: string;
   goalId: string;
   description: string;
   stepNumber: number;
   isCompleted: boolean;
+  completedAt: string | null;
 }
 
-export interface ChatMessage extends BaseDoc {
+export interface Goal {
+  id: string;
+  name: string;
+  description: string;
+  /** Calendar dates, YYYY-MM-DD. */
+  startAt: string;
+  endAt: string;
   groupId: string;
-  userId: string;
-  userDisplayName: string;
-  message: string;
+  categoryId: string | null;
+  isCompleted: boolean;
+  isClosed: boolean;
+  completedAt: string | null;
 }
 
-// API Response Types (User-Friendly JSON)
-export interface GoalProgressData {
+export interface GoalProgress {
+  status: GoalStatus;
   progressPercentage: number;
   completedSteps: number;
   totalSteps: number;
+  /** Negative once the due date has passed. */
   daysLeft: number;
-  totalDurationDays: number;
-  status:
-    | "Completed"
-    | "On Track"
-    | "At Risk"
-    | "Overdue"
-    | "Not Started"
-    | "Closed";
 }
 
-export interface GoalWithProgress extends Goal, GoalProgressData {
+export interface GoalWithProgress extends Goal, GoalProgress {
   steps: GoalStep[];
-  color?: string; // Optional color for UI representation
+  category: Pick<Category, "id" | "name" | "color"> | null;
 }
 
-// NEW: Type for the dashboard endpoint
-export interface DashboardData {
-  stats: {
-    totalGoals: number;
-    completedGoals: number;
-    inProgressGoals: number;
-    overdueGoals: number;
-    onTrackGoals: number;
-    overallProgressPercentage: number;
-  };
-  upcomingDeadlines: GoalWithProgress[]; // Goals due in the next 7 days
-  groupPerformance: Array<{
-    groupId: string;
-    groupName: string;
-    progressPercentage: number;
-  }>;
+export interface ChatMessage {
+  id: string;
+  userId: string;
+  userDisplayName: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface CurrentUser {
+  uid: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  /** Full name, or the email address when no name is set. */
+  displayName: string;
+}
+
+export interface InviteDetails {
+  token: string;
+  email: string;
+  group: Pick<Group, "id" | "name" | "description">;
 }
 
 export type AuthScreenVariant = "signin" | "signup" | "forgot-password";
@@ -112,9 +105,4 @@ export interface AuthShellContent {
   title: string;
   description: string;
   highlights: AuthShellHighlight[];
-}
-
-export interface AuthFeedback {
-  type: "error" | "success" | "info";
-  message: string;
 }

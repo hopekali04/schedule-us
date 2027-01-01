@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { Plus, Target, Users, TrendingUp, CheckCircle } from "lucide-react";
-import { Categories, DashboardData, GoalWithProgress, Group, User } from "@/types/types";
+import { Category, CurrentUser, GoalWithProgress, Group } from "@/types/types";
 import { Button } from "@/components/ui/button";
 import StatCard from "./stat-card";
 import GoalCard from "@/components/goals/goal-card";
@@ -16,15 +16,13 @@ import ChartsGrid from "./charts-grid";
 import { useRouter } from "next/navigation";
 
 interface DashboardClientProps {
-  initialDashboardData: DashboardData;
   initialGoals: GoalWithProgress[];
   initialGroups: Group[];
-  initialCategories: Categories[];
-  currentUser: User | null;
+  initialCategories: Category[];
+  currentUser: CurrentUser;
 }
 
-export function DashboardClient({ initialDashboardData, initialGoals, initialGroups, initialCategories, currentUser }: DashboardClientProps) {
-  const [dashboardData] = useState(initialDashboardData);
+export function DashboardClient({ initialGoals, initialGroups, initialCategories, currentUser }: DashboardClientProps) {
   const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
   const [isGroupModalOpen, setIsGroupModalOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState<GoalWithProgress | null>(null);
@@ -38,18 +36,20 @@ export function DashboardClient({ initialDashboardData, initialGoals, initialGro
     setIsGroupModalOpen(false);
     router.refresh(); 
   };
-  const UserMail = currentUser?.email || "User";
-
+  
   const activeGoals = initialGoals.filter(g => g.status !== 'Completed' && g.status !== 'Closed');
+  const averageProgress = activeGoals.length
+    ? Math.round(activeGoals.reduce((sum, goal) => sum + goal.progressPercentage, 0) / activeGoals.length)
+    : 0;
 
   return (
     <>
-      <GoalModal isOpen={isGoalModalOpen} onClose={onModalClose} goal={editingGoal} groups={initialGroups} categories={initialCategories} />
+      <GoalModal key={editingGoal?.id ?? "new"} isOpen={isGoalModalOpen} onClose={onModalClose} goal={editingGoal} groups={initialGroups} categories={initialCategories} />
       <GoalPreviewModal goal={previewingGoal} onClose={() => setPreviewingGoal(null)} onEdit={handleOpenEditGoalModal} />
       <GroupModal isOpen={isGroupModalOpen} onClose={onModalClose} />
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-8">
-        <WelcomeHeader userName={UserMail} />
+        <WelcomeHeader userName={currentUser.displayName} />
         
         {/* <div>
           <h2 className="text-3xl font-bold tracking-tight text-gray-900">Dashboard</h2>
@@ -59,13 +59,13 @@ export function DashboardClient({ initialDashboardData, initialGoals, initialGro
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard 
             title="In Progress" 
-            value={dashboardData.stats.inProgressGoals} 
+            value={activeGoals.length} 
             Icon={Target} 
             gradient="from-blue-500 to-sky-500" 
           />
           <StatCard 
             title="Completed" 
-            value={dashboardData.stats.completedGoals} 
+            value={initialGoals.length - activeGoals.length} 
             Icon={CheckCircle} 
             gradient="from-green-500 to-emerald-500" 
           />
@@ -77,7 +77,7 @@ export function DashboardClient({ initialDashboardData, initialGoals, initialGro
           />
           <StatCard 
             title="Overall Progress" 
-            value={`${dashboardData.stats.overallProgressPercentage}%`} 
+            value={`${averageProgress}%`} 
             Icon={TrendingUp} 
             gradient="from-orange-500 to-amber-500" 
           />

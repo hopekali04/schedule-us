@@ -1,67 +1,62 @@
-// lib/api.ts
-import { Categories, Goal, Group } from "@/types/types";
+import type {
+  CreateCategoryInput,
+  CreateGoalInput,
+  CreateGroupInput,
+  UpdateCategoryInput,
+  UpdateGoalInput,
+  UpdateGroupInput,
+  UpdateProfileInput,
+} from "@/lib/schemas";
+import type { ChatMessage, GoalStep } from "@/types/types";
 
-// A helper to make authenticated requests
-async function fetchAPI(path: string, options: RequestInit = {}) {
-  const defaultOptions = {
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  };
-  const mergedOptions = {
-    ...defaultOptions,
-    ...options,
-    headers: {
-      ...defaultOptions.headers,
-      ...options.headers,
-    },
-  };
-  
-  // Use NEXT_PUBLIC_API_URL to construct the full URL
-  // const url = `${process.env.NEXT_PUBLIC_API_URL}/api${path}`;
-  const url = `/api${path}`;
-  const res = await fetch(url, mergedOptions);
-
-  if (!res.ok) {
-    const errorBody = await res.json();
-    console.error(`API Error on ${path}:`, errorBody.error);
-    // Propagate a user-friendly error message
-    throw new Error(errorBody.error || `Request failed with status ${res.status}`);
+/** Calls our own API. Rejects with a message that is fit to show the user. */
+async function request<Result = void>(method: string, path: string, body?: unknown): Promise<Result> {
+  let response: Response;
+  try {
+    response = await fetch(`/api${path}`, {
+      method,
+      cache: "no-store",
+      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new Error("You appear to be offline. Check your connection and try again.");
   }
-  
-  // Handle responses that might not have a body (e.g., DELETE 204 No Content)
-  const contentType = res.headers.get("content-type");
-  if (contentType && contentType.indexOf("application/json") !== -1) {
-    return res.json();
-  }
-  return; // Return undefined for non-JSON responses
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(data?.error ?? "Something went wrong. Try again.");
+  return data as Result;
 }
 
-// --- Goal APIs ---
-export const createGoal = (data: Partial<Goal>) => fetchAPI('/goals', { method: 'POST', body: JSON.stringify(data) });
-export const updateGoal = (id: string, data: Partial<Goal>) => fetchAPI(`/goals/${id}`, { method: 'PATCH', body: JSON.stringify(data) });
-export const deleteGoal = (id: string) => fetchAPI(`/goals/${id}`, { method: 'DELETE' });
-export const updateGoalStep = (goalId: string, stepId: string, isCompleted: boolean) => fetchAPI(`/goals/${goalId}/steps/${stepId}`, { method: 'PATCH', body: JSON.stringify({ isCompleted }) });
+export const createGoal = (data: CreateGoalInput) => request<{ id: string }>("POST", "/goals", data);
+export const updateGoal = (id: string, data: UpdateGoalInput) => request("PATCH", `/goals/${id}`, data);
+export const deleteGoal = (id: string) => request("DELETE", `/goals/${id}`);
+export const restoreGoal = (id: string) => request("POST", `/goals/${id}/restore`);
 
-// --- Group APIs ---
-export const createGroup = (data: Partial<Group>) => fetchAPI('/groups', { method: 'POST', body: JSON.stringify(data) });
-export const updateGroup = (id: string, data: Partial<Group>) => fetchAPI(`/groups/${id}`, { method: 'PATCH', body: JSON.stringify(data) });
-export const deleteGroup = (id: string) => fetchAPI(`/groups/${id}`, { method: 'DELETE' });
-export const addGroupMember = (groupId: string, email: string) => fetchAPI(`/groups/${groupId}/members`, { method: 'POST', body: JSON.stringify({ email }) });
-export const removeGroupMember = (groupId: string, memberUserId: string) => fetchAPI(`/groups/${groupId}/members/${memberUserId}`, { method: 'DELETE' });
+export const addStep = (goalId: string, description: string) =>
+  request<GoalStep>("POST", `/goals/${goalId}/steps`, { description });
+export const updateStep = (goalId: string, stepId: string, data: { description?: string; isCompleted?: boolean }) =>
+  request("PATCH", `/goals/${goalId}/steps/${stepId}`, data);
+export const deleteStep = (goalId: string, stepId: string) => request("DELETE", `/goals/${goalId}/steps/${stepId}`);
 
-// --- Category APIs ---
-export const createCategory = (data: Partial<Categories>) => fetchAPI('/categories', { method: 'POST', body: JSON.stringify(data) });
-export const updateCategory = (id: string, data: Partial<Categories>) => fetchAPI(`/categories/${id}`, { method: 'PATCH', body: JSON.stringify(data) });
-export const deleteCategory = (id: string) => fetchAPI(`/categories/${id}`, { method: 'DELETE' });
-export const getAllCategories = () => fetchAPI('/categories', { method: 'GET' });
+export const createGroup = (data: CreateGroupInput) => request<{ id: string }>("POST", "/groups", data);
+export const updateGroup = (id: string, data: UpdateGroupInput) => request("PATCH", `/groups/${id}`, data);
+export const deleteGroup = (id: string) => request("DELETE", `/groups/${id}`);
+export const removeGroupMember = (groupId: string, userId: string) =>
+  request("DELETE", `/groups/${groupId}/members/${userId}`);
+export const inviteToGroup = (groupId: string, email: string) =>
+  request<{ inviteLink: string; emailSent: boolean }>("POST", `/groups/${groupId}/invite`, { email });
+export const respondToInvite = (token: string, action: "accept" | "decline") =>
+  request<{ groupId: string | null }>("POST", "/invite", { token, action });
 
+export const listMessages = (groupId: string) => request<ChatMessage[]>("GET", `/groups/${groupId}/chat`);
+export const sendMessage = (groupId: string, message: string) =>
+  request<{ id: string }>("POST", `/groups/${groupId}/chat`, { message });
 
-// --- User APIs ---
-// NOTE: We don't have a user API yet, but this is how you would add it.
-// We'll create a profile modal that might use this in the future.
-// For now, user creation is handled automatically on sign-up.
-// export const updateUserProfile = (data: Partial<User>) => fetchAPI('/user/profile', { method: 'PATCH', body: JSON.stringify(data) });
+export const createCategory = (data: CreateCategoryInput) => request<{ id: string }>("POST", "/categories", data);
+export const updateCategory = (id: string, data: UpdateCategoryInput) => request("PATCH", `/categories/${id}`, data);
+export const deleteCategory = (id: string) => request("DELETE", `/categories/${id}`);
+export const restoreCategory = (id: string) => request("POST", `/categories/${id}/restore`);
 
-// --- AI APIs ---
-export const generateAiSuggestions = () => fetchAPI('/ai/generate-suggestions', { method: 'POST' });
+export const updateProfile = (data: UpdateProfileInput) => request("PATCH", "/me", data);
+export const createSession = (idToken: string) => request("POST", "/auth/session", { idToken });
+export const signOut = () => request("DELETE", "/auth/session");

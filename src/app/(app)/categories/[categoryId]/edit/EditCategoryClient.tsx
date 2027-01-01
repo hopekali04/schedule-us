@@ -9,20 +9,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { ArrowLeft, Save } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-
-// Serializable category interface for client component
-interface SerializableCategory {
-  id: string;
-  name: string;
-  description?: string;
-  color?: string;
-  createdAt: string;
-  updatedAt: string;
-  deletedAt?: string | null;
-}
+import { updateCategory } from '@/lib/api';
+import type { Category } from '@/types/types';
 
 interface EditCategoryClientProps {
-  category: SerializableCategory;
+  category: Category;
 }
 
 // Predefined color options
@@ -58,24 +49,12 @@ export function EditCategoryClient({ category }: EditCategoryClientProps) {
 
     setIsSubmitting(true);
     try {
-      const response = await fetch(`/api/categories/${category.id}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
-      });
-
-      if (response.ok) {
-        toast.success('Category updated successfully');
-        router.push(`/categories/${category.id}`);
-      } else {
-        const error = await response.text();
-        toast.error(`Failed to update category: ${error}`);
-      }
+      await updateCategory(category.id, formData);
+      toast.success('Category updated');
+      router.push(`/categories/${category.id}`);
+      router.refresh();
     } catch (error) {
-      console.error('Error updating category:', error);
-      toast.error('Failed to update category');
+      toast.error(error instanceof Error ? error.message : 'Failed to update category');
     } finally {
       setIsSubmitting(false);
     }

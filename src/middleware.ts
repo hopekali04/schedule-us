@@ -1,41 +1,30 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from "next/server";
+import { safePath } from "@/lib/safe-path";
 
-export async function middleware(req: NextRequest) {
-  const { pathname } = req.nextUrl;
-  const sessionCookie = req.cookies.get('session')?.value;
+// A fast check for a cookie, to send signed-out visitors to the right place.
+// Pages and API routes verify the session itself.
+export function middleware(request: NextRequest) {
+  const { pathname, search, searchParams } = request.nextUrl;
+  const hasSession = request.cookies.has("session");
 
-  const isAuthPage = pathname.startsWith('/auth');
-
-  // If the user is trying to access an auth page
-  if (isAuthPage) {
-    if (sessionCookie) {
-      // If they have a session cookie, they are likely logged in.
-      // Redirect them to the home page.
-      // We don't need to verify the cookie here, as an invalid one will be
-      // caught on protected pages anyway. This is a simple UX improvement.
-      return NextResponse.redirect(new URL('/', req.url));
-    }
-    // If no session cookie, let them access the auth page
-    return NextResponse.next();
+  if (pathname.startsWith("/auth")) {
+    if (!hasSession) return NextResponse.next();
+    return NextResponse.redirect(new URL(safePath(searchParams.get("next")), request.url));
   }
 
-  // For all other pages (protected routes)
-  if (!sessionCookie) {
-    // If no session cookie, redirect to sign-in
-    return NextResponse.redirect(new URL('/auth/signin', req.url));
+  // Invites explain themselves before asking anyone to sign in.
+  if (!hasSession && !pathname.startsWith("/invite")) {
+    const signIn = new URL("/auth/signin", request.url);
+    if (pathname !== "/") signIn.searchParams.set("next", pathname + search);
+    return NextResponse.redirect(signIn);
   }
-  
-  // If a session cookie exists, we assume it's valid.
-  // The verification should happen in your API routes or Server Components
-  // that fetch sensitive data, to avoid hitting Firebase on every request.
-  // This provides basic route protection. For high security, you would
-  // verify it here on every navigation.
 
-  return NextResponse.next();
+  // Lets pages return here after a session expires.
+  const headers = new Headers(request.headers);
+  headers.set("x-pathname", pathname + search);
+  return NextResponse.next({ request: { headers } });
 }
 
 export const config = {
-  matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico).*)',
-  ],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|ico)$).*)"],
 };
