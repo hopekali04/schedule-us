@@ -2,47 +2,33 @@
 "use client";
 
 import { useState } from 'react';
-import { Group, GoalWithProgress, Category } from '@/types/types';
+import { Group, GoalWithProgress } from '@/types/types';
 import GoalCard from '@/components/goals/goal-card';
 import GoalPreviewModal from '@/components/goals/goal-preview-modal';
-import GoalModal from '@/components/goals/goal-modal';
 import ChatRoom from '@/components/chat/chat-room';
 import { InviteModal } from '@/components/groups/invite-modal';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {  Settings, Plus, Mail, MessageCircle, Target } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useWorkspace } from '@/components/layout/workspace';
 
 interface GroupPageClientProps {
   initialGroup: Group;
   initialGoals: GoalWithProgress[];
-  initialCategories: Category[]; 
 }
 
-export default function GroupPageClient({ initialGroup, initialGoals, initialCategories }: GroupPageClientProps) {
+export default function GroupPageClient({ initialGroup, initialGoals }: GroupPageClientProps) {
     const group = initialGroup;
     const goals = initialGoals;
     const [previewingGoal, setPreviewingGoal] = useState<GoalWithProgress | null>(null);
-    const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
-    const [editingGoal, setEditingGoal] = useState<GoalWithProgress | null>(null);
     const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
-    const router = useRouter();
+    const { open } = useWorkspace();
 
-    const handleOpenNewGoalModal = () => {
-        setEditingGoal(null);
-        setIsGoalModalOpen(true);
-    };
-    
+    const handleOpenNewGoalModal = () => open({ type: 'goal', defaults: { groupId: group.id } });
+
     const handleOpenEditGoalModal = (goal: GoalWithProgress) => {
-        setPreviewingGoal(null); // Close preview if it's open
-        setEditingGoal(goal);
-        setIsGoalModalOpen(true);
-    };
-
-    const onModalClose = () => {
-        setIsGoalModalOpen(false);
-        // Refresh the entire page's data from the server
-        router.refresh(); 
+        setPreviewingGoal(null);
+        open({ type: 'goal', goal });
     };
 
     const activeGoals = goals.filter(g => g.status !== 'Completed' && g.status !== 'Closed');
@@ -50,14 +36,6 @@ export default function GroupPageClient({ initialGroup, initialGoals, initialCat
 
     return (
         <>
-            <GoalModal 
-                key={editingGoal?.id ?? "new"}
-                isOpen={isGoalModalOpen} 
-                onClose={onModalClose} 
-                goal={editingGoal} 
-                categories={initialCategories}
-                groups={[group]} // Pass only the current group to the modal
-            />
             <GoalPreviewModal 
                 goal={previewingGoal} 
                 onClose={() => setPreviewingGoal(null)} 
