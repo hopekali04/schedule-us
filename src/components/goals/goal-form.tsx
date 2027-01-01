@@ -118,7 +118,7 @@ export function GoalForm({ goal, defaults, onClose }: GoalFormProps) {
       </Field>
 
       <div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3 max-[22rem]:grid-cols-1 sm:gap-4">
           <Field label="Starts" error={errors.startAt?.message}>
             <Input type="date" {...register("startAt")} />
           </Field>
@@ -134,7 +134,7 @@ export function GoalForm({ goal, defaults, onClose }: GoalFormProps) {
               aria-pressed={dueDate === date}
               onClick={() => setValue("endAt", date, { shouldDirty: true, shouldValidate: true })}
               className={cn(
-                "h-8 rounded-full border px-3 text-sm hover:bg-accent",
+                "h-8 rounded-full border px-3 text-sm hover:bg-accent pointer-coarse:h-10",
                 dueDate === date && "border-primary bg-selected text-selected-foreground hover:bg-selected",
               )}
             >
@@ -181,6 +181,7 @@ export function GoalForm({ goal, defaults, onClose }: GoalFormProps) {
               <li key={field.id} className="flex gap-1">
                 <Input
                   aria-label={`Step ${index + 1}`}
+                  enterKeyHint="next"
                   autoComplete="off"
                   aria-invalid={errors.steps?.[index] ? true : undefined}
                   {...register(`steps.${index}.description`)}
