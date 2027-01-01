@@ -5,6 +5,11 @@ import { safePath } from "./safe-path";
 const goal = { name: "Ship it", startAt: "2027-01-01", endAt: "2027-02-01", groupId: "g1" };
 
 describe("goal schemas", () => {
+  it("drops blank steps", () => {
+    const parsed = createGoalSchema.parse({ ...goal, steps: [{ description: "First" }, { description: " " }] });
+    expect(parsed.steps).toEqual([{ description: "First" }]);
+  });
+
   it("keeps the category and steps", () => {
     const parsed = createGoalSchema.parse({ ...goal, categoryId: "c1", steps: [{ description: " First " }] });
     expect(parsed).toMatchObject({ categoryId: "c1", steps: [{ description: "First" }] });

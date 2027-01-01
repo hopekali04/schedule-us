@@ -5,6 +5,7 @@ import { FolderPlus, Plus, Tag, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
 import { useWorkspace } from "@/components/layout/workspace";
+import { CategoryDot } from "@/components/goals/category-dot";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 const itemClass =
@@ -14,7 +15,7 @@ const groupClass =
 
 export function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const router = useRouter();
-  const { groups, categories, open } = useWorkspace();
+  const { goals, groups, categories, open } = useWorkspace();
 
   const go = (href: string) => {
     onClose();
@@ -58,6 +59,19 @@ export function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 </Command.Item>
               ))}
             </Command.Group>
+            <Command.Group heading="Goals" className={groupClass}>
+              {goals.map((goal) => (
+                <Command.Item
+                  key={goal.id}
+                  value={`${goal.name} goal ${goal.id}`}
+                  onSelect={() => go(`/goals/${goal.id}`)}
+                  className={itemClass}
+                >
+                  <CategoryDot color={goal.category?.color} />
+                  <span className="truncate">{goal.name}</span>
+                </Command.Item>
+              ))}
+            </Command.Group>
             <Command.Group heading="Groups" className={groupClass}>
               {groups.map((group) => (
                 <Command.Item
@@ -75,10 +89,10 @@ export function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 <Command.Item
                   key={category.id}
                   value={`${category.name} category ${category.id}`}
-                  onSelect={() => go(`/categories/${category.id}`)}
+                  onSelect={() => go(`/goals?category=${category.id}`)}
                   className={itemClass}
                 >
-                  <span className="size-2.5 rounded-full" style={{ backgroundColor: category.color }} />
+                  <CategoryDot color={category.color} />
                   <span className="truncate">{category.name}</span>
                 </Command.Item>
               ))}

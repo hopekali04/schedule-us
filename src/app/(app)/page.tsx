@@ -1,16 +1,15 @@
-import { DashboardClient } from "@/components/dashboard/dashboard-client";
+import { Overview } from "@/components/overview/overview";
+import { todayIn } from "@/lib/dates";
+import { completedByWeek } from "@/lib/overview";
 import { listGoals } from "@/lib/server/goals";
-import { listGroups } from "@/lib/server/groups";
-import { requirePageUser } from "@/lib/server/session";
-import { getCurrentUser } from "@/lib/server/users";
+import { getTimeZone, getToday, requirePageUser } from "@/lib/server/session";
 
-export default async function DashboardPage() {
-  const userId = await requirePageUser();
-  const [goals, groups, user] = await Promise.all([
-    listGoals(userId),
-    listGroups(userId),
-    getCurrentUser(userId),
-  ]);
+export default async function OverviewPage() {
+  const [goals, today, timeZone] = await Promise.all([listGoals(await requirePageUser()), getToday(), getTimeZone()]);
+  const completedOn = goals
+    .flatMap((goal) => goal.steps)
+    .filter((step) => step.completedAt)
+    .map((step) => todayIn(timeZone, new Date(step.completedAt!)));
 
-  return <DashboardClient initialGoals={goals} initialGroups={groups} currentUser={user} />;
+  return <Overview goals={goals} today={today} weeks={completedByWeek(completedOn, today)} />;
 }

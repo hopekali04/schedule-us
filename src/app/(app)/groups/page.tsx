@@ -1,74 +1,45 @@
-// app/(app)/groups/page.tsx
+import type { Metadata } from "next";
 import Link from "next/link";
+import { PageHeader } from "@/components/layout/page-header";
+import { OpenDialogButton } from "@/components/layout/open-dialog-button";
+import { isActive } from "@/lib/goal-progress";
+import { listGoals } from "@/lib/server/goals";
 import { listGroups } from "@/lib/server/groups";
 import { requirePageUser } from "@/lib/server/session";
-import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Users, Plus, ArrowRight } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+
+export const metadata: Metadata = { title: "Groups" };
 
 export default async function GroupsPage() {
-    const groups = await listGroups(await requirePageUser());
+  const userId = await requirePageUser();
+  const [groups, goals] = await Promise.all([listGroups(userId), listGoals(userId)]);
 
-    return (
-        <div className="p-4 sm:p-6 lg:p-8">
-            <div className="flex items-center justify-between mb-8">
-                <div>
-                    <h2 className="text-3xl font-bold tracking-tight text-gray-900">Your Groups</h2>
-                    <p className="mt-1 text-md text-gray-600">
-                        Collaborate on shared goals with your teams and communities.
-                    </p>
-                </div>
-                {/* 
-                    NOTE: The "New Group" button is in the sidebar, but we could add one here too
-                    if desired, which would trigger the GroupModal.
-                */}
-            </div>
-
-            {groups.length > 0 ? (
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-                    {groups.map((group) => (
-                        <Card key={group.id} className="flex flex-col">
-                            <CardHeader>
-                                <div className="flex items-center gap-4">
-                                    <Avatar className="h-12 w-12">
-                                        <AvatarFallback className="bg-blue-100 text-blue-600">
-                                            <Users className="h-6 w-6"/>
-                                        </AvatarFallback>
-                                    </Avatar>
-                                    <div>
-                                        <CardTitle className="text-lg">
-                                            {group.name}
-                                        </CardTitle>
-                                        <CardDescription className="line-clamp-2">
-                                            {group.description}
-                                        </CardDescription>
-                                    </div>
-                                </div>
-                            </CardHeader>
-                                            <CardFooter>
-                                <Button asChild className="w-full">
-                                    <Link href={`/groups/${group.id}`}>
-                                        View Goals <ArrowRight className="ml-2 h-4 w-4" />
-                                    </Link>
-                                </Button>
-                            </CardFooter>
-                        </Card>
-                    ))}
-                </div>
-            ) : (
-                <div className="text-center py-16 border-2 border-dashed rounded-lg">
-                    <Users className="mx-auto h-12 w-12 text-gray-400" />
-                    <h3 className="mt-2 text-lg font-medium text-gray-900">You&apos;re not in any groups yet</h3>
-                    <p className="mt-1 text-sm text-gray-500">Create a new group to start collaborating on goals.</p>
-                    <div className="mt-6">
-                        {/* This button would need to be wired up to a client component to open the modal */}
-                        <Button className="bg-blue-600 hover:bg-blue-700">
-                            <Plus className="mr-2 h-4 w-4" /> Create New Group
-                        </Button>
-                    </div>
-                </div>
-            )}
-        </div>
-    );
+  return (
+    <>
+      <PageHeader
+        title="Groups"
+        description="Everyone in a group can see and update its goals."
+        actions={<OpenDialogButton dialog={{ type: "group" }}>New group</OpenDialogButton>}
+      />
+      <ul className="divide-y border-y">
+        {groups.map((group) => {
+          const active = goals.filter((goal) => goal.groupId === group.id && isActive(goal));
+          const overdue = active.filter((goal) => goal.status === "Overdue").length;
+          return (
+            <li key={group.id} className="relative flex items-center justify-between gap-6 px-2 py-4 hover:bg-accent">
+              <div className="min-w-0">
+                <Link href={`/groups/${group.id}`} className="font-semibold after:absolute after:inset-0">
+                  {group.name}
+                </Link>
+                {group.description && <p className="line-clamp-1 text-sm text-muted-foreground">{group.description}</p>}
+              </div>
+              <div className="shrink-0 text-right text-sm">
+                <p>{active.length === 1 ? "1 active goal" : `${active.length} active goals`}</p>
+                {overdue > 0 && <p className="font-semibold text-destructive">{overdue} overdue</p>}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
 }

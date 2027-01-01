@@ -1,18 +1,15 @@
 # Schedule Us
 
-Welcome to **Schedule Us**, a powerful and intuitive application designed to streamline your scheduling and goal management processes. This application provides a comprehensive suite of tools for individuals and teams to organize tasks, track progress, and collaborate effectively. With a modern user interface and a robust set of features, Schedule Us helps you stay on top of your personal and professional goals.
+Goals for the year, broken into steps, on your own or with a group.
 
-## Key Features
+- **Overview:** the next step for every goal that has started, most urgent first.
+- **Goals:** filter by group, category and status. Each filter lives in the URL, so a view can be bookmarked.
+- **Year plan:** every goal on one timeline, with its progress.
+- **Groups:** share goals, chat, and invite people by link or email.
 
-- **Goal Management:** Create, track, and manage your personal and team goals with ease.
-- **Group Collaboration:** Form groups, share goals, and track collective progress.
-- **Dashboard Analytics:** Visualize your progress with insightful charts and statistics.
-- **AI-Powered Suggestions:** Leverage AI to get suggestions for your next goals.
-- **Secure Authentication:** Safe and secure user authentication using Firebase.
+`Ctrl K` searches from anywhere and `N` starts a new goal.
 
 ## Tech Stack
-
-This project is built with a modern tech stack to ensure a high-quality user experience and robust performance.
 
 - **Framework:** [Next.js](https://nextjs.org/)
 - **Language:** [TypeScript](https://www.typescriptlang.org/)
@@ -95,7 +92,3 @@ The application includes several API endpoints for handling data and business lo
 - **/api/groups**: Manages groups, members, invites and chat.
 - **/api/invite**: Accepts or declines an invite.
 - **/api/me**: Reads and updates your profile.
-
----
-
-Thank you for using Schedule Us! We hope this application helps you achieve your goals and stay organized.

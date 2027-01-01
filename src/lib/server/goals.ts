@@ -176,10 +176,15 @@ export async function addStep(userId: string, goalId: string, description: strin
 }
 
 /** Access to a goal only covers that goal's own steps. */
-async function getStepDoc(userId: string, goalId: string, stepId: string): Promise<DocumentSnapshot> {
+async function getStepDoc(
+  userId: string,
+  goalId: string,
+  stepId: string,
+  { deleted = false } = {},
+): Promise<DocumentSnapshot> {
   await getGoalDoc(userId, goalId);
   const doc = await steps.doc(stepId).get();
-  if (!isLive(doc) || doc.get("goalId") !== goalId) throw new AppError(404, "Step not found");
+  if (!doc.exists || isLive(doc) === deleted || doc.get("goalId") !== goalId) throw new AppError(404, "Step not found");
   return doc;
 }
 
@@ -202,4 +207,9 @@ export async function updateStep(
 export async function deleteStep(userId: string, goalId: string, stepId: string) {
   const doc = await getStepDoc(userId, goalId, stepId);
   await doc.ref.update({ deletedAt: FieldValue.serverTimestamp() });
+}
+
+export async function restoreStep(userId: string, goalId: string, stepId: string) {
+  const doc = await getStepDoc(userId, goalId, stepId, { deleted: true });
+  await doc.ref.update({ deletedAt: null });
 }

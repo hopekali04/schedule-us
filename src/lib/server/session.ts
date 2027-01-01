@@ -41,8 +41,11 @@ export async function requirePageUser(): Promise<string> {
   redirect(`/api/auth/expired?next=${encodeURIComponent(path)}`);
 }
 
-/** Today's date where the user is. The browser records its zone in a cookie. */
-export const getToday = cache(async (): Promise<string> => {
+/** The user's time zone. The browser records it in a cookie. */
+export const getTimeZone = cache(async (): Promise<string | undefined> => {
   const zone = (await cookies()).get("tz")?.value;
-  return todayIn(zone ? decodeURIComponent(zone) : undefined);
+  return zone ? decodeURIComponent(zone) : undefined;
 });
+
+/** Today's date where the user is. */
+export const getToday = cache(async (): Promise<string> => todayIn(await getTimeZone()));
