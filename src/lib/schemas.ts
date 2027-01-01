@@ -8,13 +8,13 @@ export const PERSONAL_GROUP_NAME = "<self>";
 
 const name = (label: string, max = 120) =>
   z
-    .string({ required_error: `${label} is required` })
+    .string({ error: `${label} is required` })
     .trim()
     .min(1, `${label} is required`)
     .max(max, `Keep this under ${max} characters`);
 
 const description = z.string().trim().max(2000, "Keep this under 2,000 characters");
-const calendarDate = (message: string) => z.string({ required_error: message }).refine(isCalendarDate, message);
+const calendarDate = (message: string) => z.string({ error: message }).refine(isCalendarDate, message);
 const stepDescription = name("Step", 300);
 
 const goalFields = z.object({
@@ -22,7 +22,7 @@ const goalFields = z.object({
   description: description.default(""),
   startAt: calendarDate("Choose a start date"),
   endAt: calendarDate("Choose a due date"),
-  groupId: z.string({ required_error: "Choose a group" }).min(1, "Choose a group"),
+  groupId: z.string({ error: "Choose a group" }).min(1, "Choose a group"),
   categoryId: z.string().min(1).nullable().default(null),
 });
 

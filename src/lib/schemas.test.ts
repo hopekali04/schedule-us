@@ -36,3 +36,10 @@ it("only allows redirects within the site", () => {
     expect(safePath(path)).toBe("/");
   }
 });
+
+describe("missing fields", () => {
+  it("says what is missing in plain words", () => {
+    const messages = createGoalSchema.safeParse({}).error?.issues.map((issue) => issue.message);
+    expect(messages).toEqual(["Goal name is required", "Choose a start date", "Choose a due date", "Choose a group"]);
+  });
+});

@@ -25,19 +25,19 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
-    "firebase": "^11.9.1",
-    "firebase-admin": "^13.4.0",
+    "firebase": "^11.10.0",
+    "firebase-admin": "^13.10.0",
     "lucide-react": "^0.522.0",
     "next": "15.5.31",
     "next-themes": "^0.4.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.58.1",
-    "resend": "^4.7.0",
+    "resend": "^6.51.3",
     "server-only": "^0.0.1",
     "sonner": "^2.0.6",
     "tailwind-merge": "^3.3.1",
-    "zod": "^3.25.67"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
@@ -52,7 +52,7 @@
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
-  "packageManager": "pnpm@12.5.1",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": "^22.12.0 || >=24"
   }
