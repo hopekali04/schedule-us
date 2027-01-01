@@ -1,19 +1,25 @@
-import admin from 'firebase-admin';
-import { getApps } from 'firebase-admin/app';
+import admin from "firebase-admin";
+import { getApps } from "firebase-admin/app";
 
-
-
-// Initialize Firebase Admin only if it hasn't been initialized yet
 if (!getApps().length) {
-  admin.initializeApp({
+  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+
+  if (process.env.FIRESTORE_EMULATOR_HOST) {
+    // The emulators accept unauthenticated admin calls, so no key is needed.
+    admin.initializeApp({ projectId });
+  } else {
+    admin.initializeApp({
       credential: admin.credential.cert({
-        projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+        projectId,
         clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-        privateKey: process.env.FIREBASE_PRIVATE_KEY,
+        // Hosts such as Vercel store the key with escaped newlines.
+        privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
       }),
     });
+  }
 }
 
 const adminAuth = admin.auth();
 const adminDb = admin.firestore();
+
 export { adminAuth, adminDb };
