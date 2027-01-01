@@ -35,7 +35,7 @@ export function GoalDetail({ goal, today }: { goal: GoalWithProgress; today: str
 
   return (
     <>
-      <Link href="/goals" className="mb-3 inline-block text-sm font-semibold text-primary hover:underline">
+      <Link href="/goals" className="-mt-2 mb-1 inline-block py-2 text-sm font-semibold text-primary hover:underline">
         All goals
       </Link>
       <PageHeader
@@ -132,7 +132,7 @@ export function GoalDetail({ goal, today }: { goal: GoalWithProgress; today: str
               <div>
                 <dt>Group</dt>
                 <dd>
-                  <Link href={`/groups/${group.id}`} className="font-semibold text-primary hover:underline">
+                  <Link href={`/groups/${group.id}`} className="-my-2 inline-block py-2 font-semibold text-primary hover:underline">
                     {group.name}
                   </Link>
                 </dd>
@@ -196,6 +196,7 @@ function AddStep({ goalId, onAdded }: { goalId: string; onAdded: () => void }) {
         placeholder="Add a step"
         maxLength={300}
         autoComplete="off"
+        enterKeyHint="done"
       />
       <Button type="submit" variant="outline" disabled={!description.trim() || isAdding}>
         <Plus aria-hidden /> Add
