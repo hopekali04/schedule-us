@@ -9,6 +9,8 @@ const nunitoSans = Nunito_Sans({ subsets: ["latin"], variable: "--font-nunito-sa
 export const metadata: Metadata = {
   title: { default: "Schedule Us", template: "%s | Schedule Us" },
   description: "Plan goals, break them into steps and keep them moving, alone or with a group.",
+  icons: { icon: "/favicon.ico", apple: "/apple-icon.png" },
+  appleWebApp: { title: "Schedule Us" },
 };
 
 export const viewport: Viewport = {
