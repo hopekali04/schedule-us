@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
@@ -50,6 +51,10 @@ export function UserNav() {
           <p className="truncate font-semibold">{user.displayName}</p>
           {user.displayName !== user.email && <p className="truncate text-muted-foreground">{user.email}</p>}
         </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/settings">Settings</Link>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuRadioGroup value={theme} onValueChange={setTheme} aria-label="Theme">
           {THEMES.map(({ value, label, icon: Icon }) => (
