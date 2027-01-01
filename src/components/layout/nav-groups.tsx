@@ -4,7 +4,7 @@
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { Grip, Plus, Tag } from "lucide-react";
-import { Group, Categories } from "@/types/types";
+import { Group, Category } from "@/types/types";
 import { Skeleton } from "../ui/skeleton";
 import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuAction, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { usePathname } from "next/navigation";
@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation";
 
 export function NavGroups({ onAddGroup, onGroupsLoad }: { onAddGroup: () => void; onGroupsLoad: (groups: Group[]) => void }) {
   const [groups, setGroups] = useState<Group[]>([]);
-  const [categories, setCategories] = useState<Categories[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const pathname = usePathname();
   const router = useRouter();
@@ -65,7 +65,7 @@ export function NavGroups({ onAddGroup, onGroupsLoad }: { onAddGroup: () => void
             {groups.map((group) => (
               <SidebarMenuItem key={group.id}>
                 <SidebarMenuButton asChild isActive={pathname === `/groups/${group.id}`}>
-                  <Link href={`/groups/${group.id}`}><Grip className="size-4" /><span className="truncate">{group.name === '<self>' ? 'Personal' : group.name}</span></Link>
+                  <Link href={`/groups/${group.id}`}><Grip className="size-4" /><span className="truncate">{group.name}</span></Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}
@@ -78,8 +78,8 @@ export function NavGroups({ onAddGroup, onGroupsLoad }: { onAddGroup: () => void
           <SidebarMenu>
             {goalCategories.map((cat) => (
               <SidebarMenuItem key={cat.id}>
-                <SidebarMenuButton asChild isActive={pathname === `/category/${cat.id}`}>
-                  <Link href={`/category/${cat.id}`}><Tag className="size-4" style={{ color: cat.color }} /><span className="truncate">{cat.name}</span></Link>
+                <SidebarMenuButton asChild isActive={pathname === `/categories/${cat.id}`}>
+                  <Link href={`/categories/${cat.id}`}><Tag className="size-4" style={{ color: cat.color }} /><span className="truncate">{cat.name}</span></Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             ))}

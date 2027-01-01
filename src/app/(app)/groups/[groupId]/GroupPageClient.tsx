@@ -1,9 +1,8 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 // app/(app)/groups/[groupId]/GroupPageClient.tsx
 "use client";
 
 import { useState } from 'react';
-import { Group, GoalWithProgress, Categories } from '@/types/types';
+import { Group, GoalWithProgress, Category } from '@/types/types';
 import GoalCard from '@/components/goals/goal-card';
 import GoalPreviewModal from '@/components/goals/goal-preview-modal';
 import GoalModal from '@/components/goals/goal-modal';
@@ -17,12 +16,12 @@ import { useRouter } from 'next/navigation';
 interface GroupPageClientProps {
   initialGroup: Group;
   initialGoals: GoalWithProgress[];
-  initialCategories: Categories[]; 
+  initialCategories: Category[]; 
 }
 
 export default function GroupPageClient({ initialGroup, initialGoals, initialCategories }: GroupPageClientProps) {
-    const [group, setGroup] = useState(initialGroup);
-    const [goals, setGoals] = useState(initialGoals);
+    const group = initialGroup;
+    const goals = initialGoals;
     const [previewingGoal, setPreviewingGoal] = useState<GoalWithProgress | null>(null);
     const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
     const [editingGoal, setEditingGoal] = useState<GoalWithProgress | null>(null);
@@ -52,6 +51,7 @@ export default function GroupPageClient({ initialGroup, initialGoals, initialCat
     return (
         <>
             <GoalModal 
+                key={editingGoal?.id ?? "new"}
                 isOpen={isGoalModalOpen} 
                 onClose={onModalClose} 
                 goal={editingGoal} 
@@ -67,7 +67,7 @@ export default function GroupPageClient({ initialGroup, initialGoals, initialCat
                 isOpen={isInviteModalOpen}
                 onClose={() => setIsInviteModalOpen(false)}
                 groupId={group.id}
-                groupName={group.name === '<self>' ? 'Personal Goals' : group.name}
+                groupName={group.name}
             />
 
             <div className="p-4 sm:p-6 lg:p-8 space-y-8">
@@ -76,14 +76,14 @@ export default function GroupPageClient({ initialGroup, initialGoals, initialCat
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <h2 className="text-3xl font-bold tracking-tight text-gray-900">
-                                {group.name === '<self>' ? 'Personal Goals' : group.name}
+                                {group.name}
                             </h2>
                             <p className="mt-1 text-md text-gray-600">
-                                {group.name === '<self>' ? 'Your private space for personal objectives.' : group.description}
+                                {group.description}
                             </p>
                         </div>
                         <div className="flex items-center gap-2 mt-4 sm:mt-0">
-                            {group.name !== '<self>' && (
+                            {!group.isPersonal && (
                                 <Button variant="outline" onClick={() => setIsInviteModalOpen(true)}>
                                     <Mail className="mr-2 h-4 w-4" /> Invite
                                 </Button>
@@ -147,7 +147,7 @@ export default function GroupPageClient({ initialGroup, initialGoals, initialCat
                     <TabsContent value="chat">
                         <ChatRoom 
                             groupId={group.id} 
-                            groupName={group.name === '<self>' ? 'Personal Goals' : group.name}
+                            groupName={group.name}
                         />
                     </TabsContent>
                 </Tabs>
