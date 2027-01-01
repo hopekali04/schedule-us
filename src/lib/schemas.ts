@@ -33,7 +33,12 @@ const datesInOrder = {
 
 export const createGoalSchema = goalFields
   .extend({
-    steps: z.array(z.object({ description: stepDescription })).max(50, "A goal can have up to 50 steps").default([]),
+    // The form always ends with an empty row, so blanks are dropped, not flagged.
+    steps: z
+      .array(z.object({ description: z.string().trim().max(300, "Keep each step under 300 characters") }))
+      .default([])
+      .transform((steps) => steps.filter((step) => step.description))
+      .pipe(z.array(z.object({ description: z.string() })).max(50, "A goal can have up to 50 steps")),
   })
   .refine((goal) => goal.startAt <= goal.endAt, datesInOrder);
 

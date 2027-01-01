@@ -36,6 +36,8 @@ export const addStep = (goalId: string, description: string) =>
   request<GoalStep>("POST", `/goals/${goalId}/steps`, { description });
 export const updateStep = (goalId: string, stepId: string, data: { description?: string; isCompleted?: boolean }) =>
   request("PATCH", `/goals/${goalId}/steps/${stepId}`, data);
+export const restoreStep = (goalId: string, stepId: string) =>
+  request("POST", `/goals/${goalId}/steps/${stepId}/restore`);
 export const deleteStep = (goalId: string, stepId: string) => request("DELETE", `/goals/${goalId}/steps/${stepId}`);
 
 export const createGroup = (data: CreateGroupInput) => request<{ id: string }>("POST", "/groups", data);
