@@ -2,7 +2,6 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { TimeZoneCookie } from "@/components/layout/time-zone-cookie";
 import { WorkspaceProvider } from "@/components/layout/workspace";
-import { Toaster } from "@/components/ui/toaster";
 import { listCategories } from "@/lib/server/categories";
 import { listGoals } from "@/lib/server/goals";
 import { listGroups } from "@/lib/server/groups";
@@ -37,7 +36,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </main>
       </div>
       <TimeZoneCookie />
-      <Toaster />
     </WorkspaceProvider>
   );
 }
