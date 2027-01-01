@@ -25,7 +25,7 @@ export default async function CategoriesPage() {
     <>
       <PageHeader
         title="Categories"
-        description="Sort your goals by area of life or work.."
+        description="Sort your goals by area of life or work."
         actions={<OpenDialogButton dialog={{ type: "category" }}>New category</OpenDialogButton>}
       />
       <CategoryList categories={categories} deleted={deleted} activeCounts={activeCounts} />
