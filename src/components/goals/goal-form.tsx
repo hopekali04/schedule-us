@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
+import { useRef, type ClipboardEvent, type KeyboardEvent } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
@@ -29,6 +30,7 @@ interface GoalFormProps {
 
 export function GoalForm({ goal, defaults, onClose }: GoalFormProps) {
   const { groups, categories, today } = useWorkspace();
+  const router = useRouter();
   const { save, error } = useSave();
   const stepList = useRef<HTMLOListElement>(null);
 
@@ -45,7 +47,7 @@ export function GoalForm({ goal, defaults, onClose }: GoalFormProps) {
       steps: goal ? [] : [{ description: "" }],
     },
   });
-  const { register, control, handleSubmit, setValue, getValues, watch, formState } = form;
+  const { register, control, handleSubmit, setValue, watch, formState } = form;
   const { errors } = formState;
   const steps = useFieldArray({ control, name: "steps" });
   const dueDate = watch("endAt");
@@ -86,24 +88,20 @@ export function GoalForm({ goal, defaults, onClose }: GoalFormProps) {
     focusStep(index + lines.length - 1);
   };
 
-  const submit = handleSubmit(({ steps: newSteps, ...fields }) =>
+  const onSubmit = handleSubmit(({ steps: newSteps, ...fields }) =>
     save(
       async () => {
-        if (goal) await updateGoal(goal.id, fields);
-        else await createGoal({ ...fields, steps: newSteps });
+        if (!goal) return (await createGoal({ ...fields, steps: newSteps })).id;
+        await updateGoal(goal.id, fields);
+        return goal.id;
       },
-      () => {
-        toast.success(goal ? "Goal updated" : "Goal created");
+      (id) => {
+        if (goal) toast.success("Goal updated");
+        else toast.success("Goal created", { action: { label: "View", onClick: () => router.push(`/goals/${id}`) } });
         onClose();
       },
     ),
   );
-
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
-    // A trailing empty row is normal, so drop blanks rather than flag them.
-    if (!goal) setValue("steps", (getValues("steps") ?? []).filter((step) => step.description.trim()));
-    return submit(event);
-  };
 
   return (
     <FormDialog
