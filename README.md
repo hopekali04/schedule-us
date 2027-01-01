@@ -79,7 +79,8 @@ The project follows a standard Next.js App Router structure.
 │   └── api/            # API endpoints
 ├── components/         # Reusable components
 ├── hooks/              # Custom React hooks
-├── lib/                # Utility functions and libraries
+├── lib/                # Shared helpers, schemas and the API client
+│   └── server/         # Data access and authorisation (server only)
 └── types/              # TypeScript type definitions
 ```
 
@@ -90,9 +91,10 @@ The application includes several API endpoints for handling data and business lo
 - **/api/auth/session**: Manages user sessions.
 - **/api/ai/generate-suggestions**: Generates goal suggestions using AI.
 - **/api/categories**: Manages categories.
-- **/api/dashboard**: Fetches data for the dashboard.
 - **/api/goals**: Manages goals and their steps.
-- **/api/groups**: Manages groups and their members.
+- **/api/groups**: Manages groups, members, invites and chat.
+- **/api/invite**: Accepts or declines an invite.
+- **/api/me**: Reads and updates your profile.
 
 ---
 
