@@ -30,66 +30,42 @@ Follow these instructions to set up the project locally.
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/en/) (v20 or later)
-- [npm](https://www.npmjs.com/) or [yarn](https://yarnpkg.com/)
-
-### Installation
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/hopekali04/schedule-us.git
-   cd schedule-us
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-### Environment Variables
-
-Create a `.env.local` file in the root of the project and add the following environment variables. You can use the `example.env` file as a template.
-
-```env
-# Firebase Public Config
-NEXT_PUBLIC_FIREBASE_API_KEY=your_firebase_api_key
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_firebase_auth_domain
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_firebase_project_id
-NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_firebase_storage_bucket
-NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_firebase_messaging_sender_id
-NEXT_PUBLIC_FIREBASE_APP_ID=your_firebase_app_id
-NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=your_firebase_measurement_id
-
-# Firebase Admin SDK
-FIREBASE_PRIVATE_KEY="your_firebase_private_key"
-FIREBASE_CLIENT_EMAIL="your_firebase_client_email"
-
-# Google Generative AI
-NEXT_GOOGLE_API_KEY="your_google_api_key"
-
-# API URL
-NEXT_PUBLIC_API_URL="http://localhost:3000"
-NODE_ENV="development"
-```
-
-You will also need to create a `firebase.json` file in the root of the project with your Firebase service account credentials. You can use `firebase.example.json` as a template.
-
-### Running the Application
-
-Once the environment variables are set up, you can run the development server:
+- [Node.js](https://nodejs.org/en/) 22.12 or later
+- [pnpm](https://pnpm.io/) (`corepack enable` picks up the pinned version)
+- Java 21 or later, only if you want to run the Firebase emulators
 
 ```bash
-npm run dev
+git clone https://github.com/hopekali04/schedule-us.git
+cd schedule-us
+pnpm install
 ```
 
-The application will be available at `http://localhost:3000`.
+### Run locally without a Firebase project
+
+The emulators give you a throwaway database with sample data, so nothing touches production.
+
+```bash
+pnpm emulators      # terminal 1
+pnpm seed           # terminal 2, once the emulators are up
+pnpm dev:emulator   # terminal 2
+```
+
+Open `http://localhost:3000` and sign in with the demo account printed by `pnpm seed`. Emulator data is cleared when the emulators stop.
+
+### Run against a real Firebase project
+
+Copy `example.env` to `.env.local`, fill in the values, then run `pnpm dev`. The comments in `example.env` say which variables are optional. The service account goes in `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY`; `firebase.json` is only emulator and deploy configuration and must never hold credentials.
 
 ## Available Scripts
 
-- `npm run dev`: Starts the development server with Turbopack.
-- `npm run build`: Builds the application for production.
-- `npm run start`: Starts the production server.
-- `npm run lint`: Lints the codebase using Next.js's built-in ESLint configuration.
+| Script | What it does |
+| --- | --- |
+| `pnpm dev` | Development server using `.env.local` |
+| `pnpm dev:emulator` | Development server using the local emulators |
+| `pnpm emulators` | Start the Auth and Firestore emulators |
+| `pnpm seed` | Reset the emulators to the sample data |
+| `pnpm build` / `pnpm start` | Production build and server |
+| `pnpm lint` / `pnpm typecheck` / `pnpm test` | The checks CI runs on every pull request |
 
 ## Project Structure
 
