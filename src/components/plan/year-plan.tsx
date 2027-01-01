@@ -25,17 +25,18 @@ export function YearPlan({ goals, groups, year, today }: YearPlanProps) {
   }
 
   return (
-    <div className="overflow-x-auto" role="region" aria-label={`Goals in ${year}`} tabIndex={0}>
-      <div className="relative min-w-[56rem]">
-        {/* Month lines and today sit behind every row, right of the names. */}
-        <div aria-hidden className="absolute inset-y-0 right-0 left-40 sm:left-64">
+    <div className="md:overflow-x-auto" role="region" aria-label={`Goals in ${year}`} tabIndex={0}>
+      <div className="relative md:min-w-[56rem]">
+        {/* Month lines and today sit behind every row. Names are above the bars on phones, left of them elsewhere. */}
+        <div aria-hidden className="absolute inset-y-0 right-0 left-0 md:left-64">
           {MONTHS.map((month, index) => (
             <span
               key={month}
-              className="absolute inset-y-0 border-l pt-1 pl-1.5 text-sm text-muted-foreground"
+              className="absolute inset-y-0 border-l pt-1 pl-1 text-sm text-muted-foreground md:pl-1.5"
               style={{ left: `${yearSpan(`${year}-${String(index + 1).padStart(2, "0")}-01`, `${year}-12-31`, year)!.left}%` }}
             >
-              {month}
+              <span className="md:hidden">{month[0]}</span>
+              <span className="max-md:hidden">{month}</span>
             </span>
           ))}
           {todayAt !== undefined && (
@@ -49,7 +50,7 @@ export function YearPlan({ goals, groups, year, today }: YearPlanProps) {
             if (groupRows.length === 0) return null;
             return (
               <section key={group.id} className="mb-4">
-                <h2 className="sticky left-0 w-40 truncate bg-background py-1 text-sm font-semibold text-muted-foreground sm:w-64">
+                <h2 className="relative z-[2] truncate bg-background py-1 text-sm font-semibold text-muted-foreground md:sticky md:left-0 md:z-auto md:w-64">
                   {group.name}
                 </h2>
                 <ul>
@@ -72,23 +73,26 @@ function PlanRow({ goal, span, today }: { goal: GoalWithProgress; span: { left: 
   const summary = `${goal.name}: ${dates}, ${goal.progressPercentage}% done`;
 
   return (
-    <li className="group flex h-10 items-center">
+    <li className="group relative flex flex-col pb-2 md:h-10 md:flex-row md:items-center md:pb-0">
       <Link
         href={`/goals/${goal.id}`}
-        className="sticky left-0 z-[2] flex h-full w-40 shrink-0 items-center bg-background pr-4 group-hover:text-primary hover:underline focus-visible:-outline-offset-2 sm:w-64"
+        className="z-[2] flex min-h-8 shrink-0 items-center justify-between gap-4 bg-background group-hover:text-primary hover:underline focus-visible:-outline-offset-2 max-md:after:absolute max-md:after:inset-0 md:sticky md:left-0 md:h-full md:w-64 md:pr-4"
       >
         <span className="truncate">{goal.name}</span>
+        <span aria-hidden className="shrink-0 text-sm text-muted-foreground md:hidden">
+          {formatDate(goal.endAt, today)}
+        </span>
         <span className="sr-only">
           , {dates}, {goal.progressPercentage}% done
         </span>
       </Link>
-      <div className="relative h-full flex-1">
+      <div className="relative h-4 md:h-full md:flex-1">
         <Link
           href={`/goals/${goal.id}`}
           tabIndex={-1}
           aria-hidden
           title={summary}
-          className="absolute inset-y-2.5 min-w-1.5 overflow-hidden rounded group-hover:ring-2 group-hover:ring-ring/50"
+          className="absolute inset-y-0 min-w-1.5 md:inset-y-2.5 overflow-hidden rounded group-hover:ring-2 group-hover:ring-ring/50"
           style={{
             left: `${span.left}%`,
             width: `${span.width}%`,
