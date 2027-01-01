@@ -10,7 +10,7 @@ import { Sidebar, SidebarContent, SidebarHeader } from "@/components/ui/sidebar"
 import GoalModal from "@/components/goals/goal-modal";
 import GroupModal from "@/components/groups/group-modal";
 import { useState } from "react";
-import { Categories, Group } from "@/types/types";
+import { Category, Group } from "@/types/types";
 import { Target } from "lucide-react";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -18,7 +18,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const [isGoalModalOpen, setGoalModalOpen] = useState(false);
   const [isGroupModalOpen, setGroupModalOpen] = useState(false);
   const [groups, setGroups] = useState<Group[]>([]); // To pass to GoalModal
-  const [categories,] = useState<Categories[]>([]); // To pass to GoalModal
+  const categories: Category[] = [];
 
   const navMain = [
     { title: "Dashboard", url: "/", icon: Home, isActive: pathname === "/" },

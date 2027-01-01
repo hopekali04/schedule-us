@@ -14,6 +14,7 @@ import {
 } from "firebase/auth";
 import { auth } from "@/lib/firebaseConfig";
 import { authToast } from "@/lib/auth-toast";
+import { safePath } from "@/lib/safe-path";
 import GoogleIcon from "./google-icon";
 
 const SignUpForm = () => {
@@ -79,7 +80,7 @@ const SignUpForm = () => {
       await createSession(idToken);
       authToast.success("Account created successfully.");
       router.refresh();
-      router.push("/");
+      router.push(safePath(new URLSearchParams(window.location.search).get("next")));
     } catch (error: unknown) {
       authToast.error(
         resolveFirebaseError(error, "Unable to create your account right now."),
@@ -98,7 +99,7 @@ const SignUpForm = () => {
       await createSession(idToken);
       authToast.success("Account created with Google.");
       router.refresh();
-      router.push("/");
+      router.push(safePath(new URLSearchParams(window.location.search).get("next")));
     } catch (error: unknown) {
       authToast.error(
         resolveFirebaseError(error, "Google sign up failed. Please try again."),
