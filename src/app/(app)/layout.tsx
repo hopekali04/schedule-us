@@ -1,39 +1,43 @@
-// app/(app)/layout.tsx
-import type { Metadata } from "next";
-import { AppSidebar } from "@/components/layout/app-sidebar";
-import { AppHeader } from "@/components/layout/header";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import "../globals.css";
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "sonner";
+import { AppHeader } from "@/components/layout/app-header";
+import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { TimeZoneCookie } from "@/components/layout/time-zone-cookie";
+import { WorkspaceProvider } from "@/components/layout/workspace";
+import { Toaster } from "@/components/ui/toaster";
+import { listCategories } from "@/lib/server/categories";
+import { listGoals } from "@/lib/server/goals";
+import { listGroups } from "@/lib/server/groups";
+import { getToday, requirePageUser } from "@/lib/server/session";
+import { getCurrentUser } from "@/lib/server/users";
 
-export const metadata: Metadata = {
-  title: "GoalTracker",
-  description: "Developed by Hop",
-};
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const userId = await requirePageUser();
+  const [user, groups, categories, goals, today] = await Promise.all([
+    getCurrentUser(userId),
+    listGroups(userId),
+    listCategories(userId),
+    listGoals(userId),
+    getToday(),
+  ]);
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html>
-      <body>
-        <SidebarProvider>
-          <div className="flex min-h-screen w-full bg-gray-50/50">
-            <AppSidebar />
-            <SidebarInset className="flex-1 w-full">
-              <div className="flex flex-col h-full w-full">
-                <AppHeader />
-                <Toaster />
-                <Sonner />
-                <TimeZoneCookie />
-                <main className="flex-1 overflow-y-auto w-full">
-                  {children}
-                </main>
-              </div>
-            </SidebarInset>
-          </div>
-        </SidebarProvider>  
-      </body>
-    </html>
+    <WorkspaceProvider user={user} groups={groups} categories={categories} goals={goals} today={today}>
+      <a
+        href="#content"
+        className="fixed top-2 left-2 z-50 -translate-y-20 rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground focus:translate-y-0"
+      >
+        Skip to content
+      </a>
+      <AppHeader />
+      <div className="flex">
+        <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-60 shrink-0 overflow-y-auto border-r bg-sidebar lg:block">
+          <SidebarNav />
+        </aside>
+        <main id="content" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 outline-none sm:px-8 sm:py-8">
+          <div className="mx-auto max-w-6xl">{children}</div>
+        </main>
+      </div>
+      <TimeZoneCookie />
+      <Toaster />
+    </WorkspaceProvider>
   );
 }

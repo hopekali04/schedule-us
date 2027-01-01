@@ -1,73 +1,66 @@
-// components/layout/user-nav.tsx
 "use client";
 
-import { LogOut, Settings, User as UserIcon } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { Monitor, Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
+import { toast } from "sonner";
+import { useWorkspace } from "@/components/layout/workspace";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-// We will create ProfileModal later
-// import { ProfileModal } from "@/components/profile/ProfileModal"; 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { signOut } from "@/lib/api";
+import { initials } from "@/lib/initials";
+
+const THEMES = [
+  { value: "light", label: "Light", icon: Sun },
+  { value: "dark", label: "Dark", icon: Moon },
+  { value: "system", label: "Match device", icon: Monitor },
+];
 
 export function UserNav() {
-  const [, setProfileModalOpen] = useState(false);
-  const router = useRouter();
+  const { user } = useWorkspace();
+  const { theme, setTheme } = useTheme();
 
-  const handleLogout = async () => {
-    await fetch('/api/auth/session', { method: 'DELETE' });
-    router.push('/auth/signin');
-    router.refresh();
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      // A full load drops every cached page that belonged to this account.
+      window.location.assign("/auth/signin");
+    } catch (error) {
+      toast.error((error as Error).message);
+    }
   };
 
   return (
-    <>
-      {/* <ProfileModal isOpen={isProfileModalOpen} onClose={() => setProfileModalOpen(false)} /> */}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="relative h-9 w-9 rounded-full">
-            <Avatar className="h-9 w-9">
-              {/* Replace with dynamic user image if available */}
-              <AvatarImage src="/placeholder.svg" alt="@user" />
-              <AvatarFallback>U</AvatarFallback>
-            </Avatar>
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-56" align="end" forceMount>
-          <DropdownMenuLabel className="font-normal">
-            <div className="flex flex-col space-y-1">
-              <p className="text-sm font-medium leading-none">Your Name</p>
-              <p className="text-xs leading-none text-muted-foreground">
-                your.email@example.com
-              </p>
-            </div>
-          </DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuItem onSelect={() => setProfileModalOpen(true)}>
-              <UserIcon className="mr-2 h-4 w-4" />
-              <span>Profile</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <Settings className="mr-2 h-4 w-4" />
-              <span>Settings</span>
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={handleLogout}>
-            <LogOut className="mr-2 h-4 w-4" />
-            <span>Log out</span>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </>
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label="Account menu"
+        className="grid size-10 shrink-0 place-items-center rounded-full bg-selected text-sm font-bold text-selected-foreground hover:ring-2 hover:ring-ring/40"
+      >
+        {initials(user.displayName)}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-64">
+        <DropdownMenuLabel className="font-normal">
+          <p className="truncate font-semibold">{user.displayName}</p>
+          {user.displayName !== user.email && <p className="truncate text-muted-foreground">{user.email}</p>}
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuRadioGroup value={theme} onValueChange={setTheme} aria-label="Theme">
+          {THEMES.map(({ value, label, icon: Icon }) => (
+            <DropdownMenuRadioItem key={value} value={value} onSelect={(event) => event.preventDefault()}>
+              <Icon aria-hidden /> {label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={handleSignOut}>Sign out</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

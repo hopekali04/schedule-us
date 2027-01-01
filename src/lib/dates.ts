@@ -60,3 +60,22 @@ export function formatDaysLeft(daysLeft: number): string {
   if (daysLeft === -1) return "1 day late";
   return daysLeft > 0 ? `${daysLeft} days left` : `${-daysLeft} days late`;
 }
+
+/** Common due dates, each at least two weeks out and none repeated. */
+export function dueDatePresets(today: string): { label: string; date: string }[] {
+  const year = Number(today.slice(0, 4));
+  const month = Number(today.slice(5, 7)) - 1;
+  // Day 0 of a month is the last day of the month before it.
+  const endOfMonth = (index: number) => fromUtcDate(new Date(Date.UTC(year, index + 1, 0)));
+
+  const presets = [
+    { label: "In 2 weeks", date: addDays(today, 14) },
+    { label: "End of month", date: endOfMonth(month) },
+    { label: "End of quarter", date: endOfMonth(Math.floor(month / 3) * 3 + 2) },
+    { label: "End of year", date: `${year}-12-31` },
+  ];
+  return presets.filter(
+    ({ date }, index) =>
+      daysBetween(today, date) >= 14 && presets.findIndex((preset) => preset.date === date) === index,
+  );
+}

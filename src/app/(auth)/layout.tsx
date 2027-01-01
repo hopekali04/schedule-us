@@ -1,36 +1,10 @@
-import type { Metadata } from "next";
-// import { Geist, Geist_Mono } from "next/font/google";
-import { Toaster } from "@/components/ui/toaster";
-import "../globals.css";
+import { Wordmark } from "@/components/layout/wordmark";
 
-// const geistSans = Geist({
-//   variable: "--font-geist-sans",
-//   subsets: ["latin"],
-// });
-
-// const geistMono = Geist_Mono({
-//   variable: "--font-geist-mono",
-//   subsets: ["latin"],
-// });
-
-export const metadata: Metadata = {
-  title: "GoalTracker",
-  description: "Developed by Hop",
-};
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body
-      // className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
-        <Toaster />
-      </body>
-    </html>
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 py-12 sm:py-20">
+      <Wordmark className="text-3xl" />
+      <div className="mt-10">{children}</div>
+    </main>
   );
 }

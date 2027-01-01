@@ -3,39 +3,28 @@
 
 import { useState } from "react";
 import { Plus, Target, Users, TrendingUp, CheckCircle } from "lucide-react";
-import { Category, CurrentUser, GoalWithProgress, Group } from "@/types/types";
+import { CurrentUser, GoalWithProgress, Group } from "@/types/types";
 import { Button } from "@/components/ui/button";
 import StatCard from "./stat-card";
 import GoalCard from "@/components/goals/goal-card";
-import GoalModal from "@/components/goals/goal-modal";
 import GoalPreviewModal from "@/components/goals/goal-preview-modal";
-import GroupModal from "@/components/groups/group-modal";
 import WelcomeHeader from "./welcome-header";
 import QuickActions from "./quick-actions";
 import ChartsGrid from "./charts-grid";
-import { useRouter } from "next/navigation";
+import { useWorkspace } from "@/components/layout/workspace";
 
 interface DashboardClientProps {
   initialGoals: GoalWithProgress[];
   initialGroups: Group[];
-  initialCategories: Category[];
   currentUser: CurrentUser;
 }
 
-export function DashboardClient({ initialGoals, initialGroups, initialCategories, currentUser }: DashboardClientProps) {
-  const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
-  const [isGroupModalOpen, setIsGroupModalOpen] = useState(false);
-  const [editingGoal, setEditingGoal] = useState<GoalWithProgress | null>(null);
+export function DashboardClient({ initialGoals, initialGroups, currentUser }: DashboardClientProps) {
   const [previewingGoal, setPreviewingGoal] = useState<GoalWithProgress | null>(null);
-  const router = useRouter();
+  const { open } = useWorkspace();
 
-  const handleOpenNewGoalModal = () => { setEditingGoal(null); setIsGoalModalOpen(true); };
-  const handleOpenEditGoalModal = (goal: GoalWithProgress) => { setPreviewingGoal(null); setEditingGoal(goal); setIsGoalModalOpen(true); };
-  const onModalClose = () => { 
-    setIsGoalModalOpen(false); 
-    setIsGroupModalOpen(false);
-    router.refresh(); 
-  };
+  const handleOpenNewGoalModal = () => open({ type: 'goal' });
+  const handleOpenEditGoalModal = (goal: GoalWithProgress) => { setPreviewingGoal(null); open({ type: 'goal', goal }); };
   
   const activeGoals = initialGoals.filter(g => g.status !== 'Completed' && g.status !== 'Closed');
   const averageProgress = activeGoals.length
@@ -44,9 +33,7 @@ export function DashboardClient({ initialGoals, initialGroups, initialCategories
 
   return (
     <>
-      <GoalModal key={editingGoal?.id ?? "new"} isOpen={isGoalModalOpen} onClose={onModalClose} goal={editingGoal} groups={initialGroups} categories={initialCategories} />
       <GoalPreviewModal goal={previewingGoal} onClose={() => setPreviewingGoal(null)} onEdit={handleOpenEditGoalModal} />
-      <GroupModal isOpen={isGroupModalOpen} onClose={onModalClose} />
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-8">
         <WelcomeHeader userName={currentUser.displayName} />
@@ -85,7 +72,7 @@ export function DashboardClient({ initialGoals, initialGroups, initialCategories
 
         <QuickActions
           onCreateGoal={handleOpenNewGoalModal}
-          onJoinGroup={() => setIsGroupModalOpen(true)}
+          onJoinGroup={() => open({ type: 'group' })}
         />
 
         <div>

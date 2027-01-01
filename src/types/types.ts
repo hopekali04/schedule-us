@@ -93,16 +93,3 @@ export interface InviteDetails {
   group: Pick<Group, "id" | "name" | "description">;
 }
 
-export type AuthScreenVariant = "signin" | "signup" | "forgot-password";
-
-export interface AuthShellHighlight {
-  title: string;
-  description: string;
-}
-
-export interface AuthShellContent {
-  eyebrow: string;
-  title: string;
-  description: string;
-  highlights: AuthShellHighlight[];
-}
